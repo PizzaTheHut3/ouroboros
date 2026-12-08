@@ -545,10 +545,14 @@ Update that README too when a change affects how Ouroboros is used.
   and how it was run. Its `#` numbers are the old 186-entry order.
 - `chaos/chaos-measurements.json` and `chaos/chaos-levels.json`: raw noise/motion measurements behind the `chaos`
   ratings in `my-sketches.json` (change 14).
-- Sharing (asked about 2026-12-05, nothing done yet): the repo's `origin` is still `hydra-synth/hydra`. For a public
-  fork: Hydra and Thomas Jourdan's libs are AGPL-3.0, Shader Park Apache-2.0 (NOTICE included), but geikha's
-  hyper-hydra copies (`hydra-outputs`, `hydra-text`, `hydra-wrap`, `hydra-fractals`) have no licence line, so check
-  their repo first; `my-sketches.json` holds the user's sketches plus Discord message ids and server/channel names;
+- Sharing (asked about 2026-12-05; now a private GitHub repo, see "Git and GitHub"). Licences: Hydra and Thomas
+  Jourdan's libs are AGPL-3.0, Shader Park Apache-2.0 (NOTICE included). geikha's hyper-hydra
+  (github.com/geikha/hyper-hydra) is **GPL-3.0** for the whole repo (its `LICENSE` file, checked 2026-12-07); the
+  files themselves (`hydra-outputs`, `hydra-text`, `hydra-wrap`, `hydra-fractals`, and the unused `hydra-blend`)
+  have no headers of their own. GPL-3.0 and AGPL-3.0 explicitly allow being combined (section 13 of each), so
+  bundling them is fine. Before making the repo public: include the GPL-3.0 text next to those files and keep the
+  "local change" notes at the top of the modified ones (outputs, text, wrap). `my-sketches.json` (the local copy)
+  holds Discord message ids;
   recording needs ffmpeg (found on PATH or the winget install), which another computer won't have. Options discussed:
   a Node launcher .exe, an Electron app, or GitHub Pages (recordings would have to download instead).
 
