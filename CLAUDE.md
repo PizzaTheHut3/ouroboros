@@ -570,6 +570,16 @@ Update that README too when a change affects how Ouroboros is used.
   screenshots can crop the right/bottom of a 1024 px page (check layout with `getBoundingClientRect`); there's no
   `showSaveFilePicker`; CodeMirror hides its cursor while the pane isn't focused; mic and camera are blocked.
 
+## Git and GitHub (set up 2026-12-07)
+- Private repo **github.com/PizzaTheHut3/ouroboros** (remote `github`); `origin` is still upstream
+  `hydra-synth/hydra`, for pulling future Hydra changes.
+- Work happens on the local branch **`ouroboros`**, which tracks `github/main` (push with `git push`). Local `main`
+  is upstream's history, untouched.
+- The first commit, `8d19e5f`, has every change up to the rename. The repo `README.md` is a new Ouroboros README with
+  credits and licences; Hydra's own README moved to `docs/hydra-README.md`.
+- The sketch lists are committed without Discord details and are `--skip-worktree` locally (see change 6).
+- Commit messages end with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+
 ## Project name: Ouroboros (renamed from hydra@home, 2026-12-07)
 - **Renamed (what the user sees):** browser tab `< ouroboros >` (`index.html`); display window `ouroboros display`
   and its waiting messages (`display.html`, `display-window.js`); reference-panel wording (`reference-data.js`);
