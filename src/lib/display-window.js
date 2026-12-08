@@ -33,6 +33,7 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
   let lastDisplayFrame = -Infinity
   let frameCallbacks = []
   const frameHooks = new Set() // run after every frame (the recorder uses this)
+  const frameStartHooks = new Set() // run just before every frame (the recorder's GPU timer)
   let codeDirty = true
   let hookedCm = null
 
@@ -47,6 +48,7 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
     const now = performance.now()
     const dt = Math.min(Math.max(now - lastTick, 0), MAX_DT)
     lastTick = now
+    frameStartHooks.forEach((fn) => { try { fn(now) } catch (e) { console.error(e) } })
     hydra.tick(dt)
     if (isOpen()) copyFrame()
     frameHooks.forEach((fn) => { try { fn(now) } catch (e) { console.error(e) } })
@@ -57,13 +59,20 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
 
   let lastRafTick = -Infinity // last frame driven by a window's animation frames
 
+  // hydra@home: frame-rate cap (the recorder's adaptive frame rate, lib/adaptive-fps.js).
+  // With a cap, Hydra draws only on the screen refreshes that keep it at or under
+  // that rate (every 2nd refresh for 30 fps on a 60 Hz screen); time still follows
+  // the clock, so motion keeps its speed. null = every refresh (normal).
+  let frameCap = null
+  const capAllows = (now) => !frameCap || now - lastTick >= 1000 / frameCap - 4 // 4 ms: refresh timing jitter
+
   const mainFrame = () => {
     requestAnimationFrame(mainFrame)
     if (win && win.closed) detach() // closed without a pagehide event
     // the display window is drawing frames: let it drive
     if (isOpen() && performance.now() - lastDisplayFrame < DISPLAY_STALE_MS) return
     lastRafTick = performance.now()
-    tick()
+    if (capAllows(lastRafTick)) tick()
   }
   requestAnimationFrame(mainFrame)
 
@@ -72,7 +81,7 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
     forWin.requestAnimationFrame(displayFrame(forWin))
     lastDisplayFrame = performance.now()
     lastRafTick = lastDisplayFrame
-    tick()
+    if (capAllows(lastDisplayFrame)) tick()
   }
 
   // Keep drawing while neither window gets animation frames. Chrome stops them for
@@ -110,10 +119,18 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
 
   // ---- picture -----------------------------------------------------------
 
+  // hydra@home: lighter preview while recording. The display window then gets a
+  // half-size copy (scaled up by CSS) on every 2nd frame, and its code overlay
+  // waits until recording ends, leaving that GPU time to the recording.
+  let lightPreview = false
+  let previewCount = 0
+
   const copyFrame = () => {
     if (!ctx) return
-    const w = win.innerWidth
-    const h = win.innerHeight
+    if (lightPreview && (previewCount++ % 2)) return
+    const scale = lightPreview ? 0.5 : 1
+    const w = Math.round(win.innerWidth * scale)
+    const h = Math.round(win.innerHeight * scale)
     if (w <= 0 || h <= 0) return
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w
@@ -134,7 +151,7 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
         ctx.drawImage(hydra.canvas, (w - dw) / 2, (h - dh) / 2, dw, dh)
       }
     } catch (e) {}
-    if (codeDirty) renderCode()
+    if (codeDirty && !lightPreview) renderCode()
   }
 
   // ---- code overlay ------------------------------------------------------
@@ -258,10 +275,21 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
     size: () => (isOpen() ? { width: win.innerWidth, height: win.innerHeight } : null),
     // fn(now) after every Hydra frame, in the same task (the WebGL picture is still valid)
     onFrame (fn) { frameHooks.add(fn); return () => frameHooks.delete(fn) },
+    // fn(now) just before every Hydra frame
+    onFrameStart (fn) { frameStartHooks.add(fn); return () => frameStartHooks.delete(fn) },
     // keep Hydra drawing even when no window gets animation frames (while recording)
     keepRunning,
     // the open display window, or null (the recorder records from it when it's visible)
     window: () => (isOpen() ? win : null),
+    // draw at most this many frames a second (null = every screen refresh)
+    setFrameCap (fps) { frameCap = fps || null },
+    get frameCap () { return frameCap },
+    // half-size, half-rate display copy and no code overlay updates (while recording)
+    setLightPreview (on) {
+      lightPreview = !!on
+      previewCount = 0
+      if (!on) codeDirty = true // catch up on code changes made while recording
+    },
     get showCode () { return showCode },
     setShowCode
   }

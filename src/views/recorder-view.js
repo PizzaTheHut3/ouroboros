@@ -17,6 +17,7 @@ export default function recorderView (state, emit) {
     const level = Math.min(1, (s.level || 0) * 1.2)
     return html`<div id="recorder-pill" class="visible recording">
       <span class="rec-dot"></span><span>REC ${secs}s / ${s.total}s</span>
+      ${s.fps && s.fps < 60 ? html`<span class="rec-fps" title="this patch is too heavy for 60 fps at 1080x1920 right now, so it's recording at ${s.fps} fps instead of freezing">${s.fps} fps</span>` : ''}
       ${s.hasAudio
         ? html`<span class="rec-meter" title="sound level"><span style="width:${Math.round(level * 100)}%"></span></span>`
         : html`<span class="rec-warn">no sound</span>`}
@@ -41,6 +42,7 @@ export default function recorderView (state, emit) {
         <div class="rec-title">saved ${r.name}</div>
         <div class="rec-path">${r.downloaded ? 'in your Downloads folder' : r.folder}</div>
         ${r.warning ? html`<div class="rec-warn">${r.warning}</div>` : ''}
+        ${r.fpsNote ? html`<div class="rec-warn rec-fps-note">${r.fpsNote}</div>` : ''}
         <div class="rec-buttons">
           ${r.downloaded ? '' : html`<button type="button" onclick=${() => emit('recorder: show file')}>show in folder</button>`}
           ${r.downloaded ? '' : html`<button type="button" onclick=${() => emit('recorder: discard')}>discard</button>`}

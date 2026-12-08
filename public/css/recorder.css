@@ -55,6 +55,16 @@ body.recording #hydra-canvas {
 }
 .rec-warn { color: #fc6; }
 
+/* adaptive frame rate: shown while recording below 60 fps */
+.rec-fps {
+  color: #fc6;
+  border: 1px solid #fc6;
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 0.9em;
+}
+.rec-fps-note { margin-top: 4px; }
+
 #recorder-countdown {
   position: fixed;
   inset: 0;

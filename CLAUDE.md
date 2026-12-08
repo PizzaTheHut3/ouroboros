@@ -375,6 +375,31 @@ Update that README too when a change affects how Ouroboros is used.
   >0.5 s. `GET /file?name=` serves the clip for the preview, `POST /show` opens Explorer, `POST /discard` sends it to the
   Recycle Bin. Names are checked against a strict regex. If the endpoint fails, the browser downloads Chrome's file.
 - Not done yet (step 2): posting to Instagram (Graph API, needs a Creator/Business account and a Meta app).
+- **Adaptive frame rate** (2026-12-07; `src/lib/adaptive-fps.js`, `src/lib/gpu-frame-timer.js`): live capture at
+  1080×1920 skipped frames and stalled when a patch needed more than 16.7 ms a frame. Now:
+  - **Frame cost = GPU time** from `EXT_disjoint_timer_query` (begin in `display.onFrameStart`, end after the capture
+    copy in `display.onFrame`; results polled a frame or two later; disjoint frames dropped). Measured on the user's
+    machine at 1080×1920: light 5 ms, medium 8, heavy 13.5 (p90 15), heavier 17.6. **Don't time it with
+    `readPixels`/`gl.finish` on the clock:** in Chrome that also waits for the page's compositing, so even
+    `osc().out()` measured ~16 ms and would have been recorded at 30 fps.
+  - **Controller** (`createFrameRateController`): levels 60/30/20; p90 of the last 30 costs; step down when p90 > 90%
+    of the current frame time (after ≥ 10 frames at that rate), step up when p90 < 70% of the faster rate's frame time
+    for 2 s. Simulated: light/borderline stay 60, 27 ms → 30 in 0.24 s, 40 ms → 20, one 500 ms hiccup → no change.
+  - **Cap** (`display.setFrameCap(fps)` in `display-window.js`): the frame driver only ticks when
+    `now - lastTick >= 1000/fps - 4`; `dt` still follows the clock, so motion keeps its speed (measured ratio 1.000).
+    The recorder sets 60 from the start (also caps >60 Hz screens) and clears it in `cleanUp`.
+  - Without the timer extension: counts late frames (gap > 1.5 × frame time); ≥ 6 of the last 20–30 → `stepDown()`.
+    It never steps back up then.
+  - **Reporting:** `status.fps` → the REC pill shows "30 fps" when below 60; segments `{ fps, from, to }` (seconds
+    after the countdown; the countdown settles the start rate) → `describeFrameRates()` → `result.fpsNote`, shown under
+    the freeze warning in the result panel. The server still outputs CFR 60 (ffmpeg repeats frames), and its freeze
+    check (> 0.5 s gaps) isn't triggered by 30/20 fps.
+  - **Lighter preview:** `display.setLightPreview(true)` while recording: the display window gets a half-size copy on
+    every 2nd frame and its code overlay pauses (caught up afterwards).
+  - Test-only: `hydraHomeRecorder.startForTest()` records the picture without asking to share sound.
+  - Verified in the browser pane: cap gives exactly 60/30/20; heavier piece → 30 fps from the countdown, 30 s
+    recording with no freeze warning, ffprobe 1080×1920 60/1, 1800 frames; light → heavier at 10 s → light again gave
+    "30 fps from 10.1 s to 23.1 s". Not tested: the lighter display-window preview (the pane can't open that window).
 
 ### 12. Syntax highlighting and the settings panel
 - **Highlighting** (`src/lib/hydra-syntax.js`): CodeMirror 5 mode `hydra` wraps the stock `javascript` mode
