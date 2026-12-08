@@ -1,4 +1,5 @@
 // hydra-outputs by geikha (https://github.com/geikha/hyper-hydra)
+// Licence: GPL-3.0, see LICENSE-hyper-hydra.txt in this folder.
 // hydra@home local copy: nearest filtering is the default (same as stock Hydra).
 //   - outputs are switched to nearest when this loads
 //   - extra buffers from setBufferCount() are created nearest

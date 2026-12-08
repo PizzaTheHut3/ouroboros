@@ -1,3 +1,7 @@
+// hydra-blend by geikha (https://github.com/geikha/hyper-hydra)
+// Licence: GPL-3.0, see LICENSE-hyper-hydra.txt in this folder.
+// Unchanged copy. Not loaded by Ouroboros (see CLAUDE.md change 4).
+
 {
     const getHydra = function () {
         const whereami = window.location?.href?.includes("hydra.ojack.xyz")

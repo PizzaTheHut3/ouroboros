@@ -1,4 +1,5 @@
 // hydra-text by geikha (https://github.com/geikha/hyper-hydra)
+// Licence: GPL-3.0, see LICENSE-hyper-hydra.txt in this folder.
 // hydra@home local copy: text methods also accept an array of strings or a function
 // (see the "hydra@home" section below).
 {

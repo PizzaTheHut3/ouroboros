@@ -550,8 +550,10 @@ Update that README too when a change affects how Ouroboros is used.
   (github.com/geikha/hyper-hydra) is **GPL-3.0** for the whole repo (its `LICENSE` file, checked 2026-12-07); the
   files themselves (`hydra-outputs`, `hydra-text`, `hydra-wrap`, `hydra-fractals`, and the unused `hydra-blend`)
   have no headers of their own. GPL-3.0 and AGPL-3.0 explicitly allow being combined (section 13 of each), so
-  bundling them is fine. Before making the repo public: include the GPL-3.0 text next to those files and keep the
-  "local change" notes at the top of the modified ones (outputs, text, wrap). `my-sketches.json` (the local copy)
+  bundling them is fine. Done 2026-12-07: the GPL-3.0 text (copied from their repo, unchanged, 35,149 bytes) is
+  `public/extensions/LICENSE-hyper-hydra.txt`, and each of the five files starts with a credit line and
+  `// Licence: GPL-3.0, see LICENSE-hyper-hydra.txt in this folder.`, plus a note saying whether the copy is changed
+  (outputs, text, wrap) or unchanged (fractals, blend). `my-sketches.json` (the local copy)
   holds Discord message ids;
   recording needs ffmpeg (found on PATH or the winget install), which another computer won't have. Options discussed:
   a Node launcher .exe, an Electron app, or GitHub Pages (recordings would have to download instead).

@@ -51,7 +51,8 @@ Then open http://localhost:5173. Everything runs locally and works offline.
   [hydra-synth](https://github.com/hydra-synth/hydra-synth) by Olivia Jack and contributors: AGPL-3.0.
   Hydra's original README is in [docs/hydra-README.md](docs/hydra-README.md).
 - [hyper-hydra](https://github.com/geikha/hyper-hydra) libraries by geikha (hydra-outputs, hydra-text, hydra-wrap,
-  hydra-fractals): GPL-3.0. They're in `public/extensions/`, some with local changes noted at the top of each file.
+  hydra-fractals): GPL-3.0, with the licence text in `public/extensions/LICENSE-hyper-hydra.txt`. They're in
+  `public/extensions/`, and the top of each file says whether it was changed.
 - [extra-shaders-for-hydra](https://metagrowing.org/extra-shaders-for-hydra/) by Thomas Jourdan
   (lib-noise, lib-pattern, lib-cond, lib-color, lib-softpattern): AGPL-3.0.
 - [Shader Park](https://shaderpark.com) core by Peter Whidden, Torin Blankensmith and contributors: Apache-2.0

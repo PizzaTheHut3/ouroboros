@@ -1,3 +1,8 @@
+// hydra-wrap by geikha (https://github.com/geikha/hyper-hydra)
+// Licence: GPL-3.0, see LICENSE-hyper-hydra.txt in this folder.
+// Ouroboros local copy, changed: the scroll functions follow the wrap mode (see the "hydra@home"
+// comments below and CLAUDE.md change 4).
+
 // prereq
 
 //reset fbos. make sure they use clamp
