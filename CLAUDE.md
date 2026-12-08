@@ -573,7 +573,8 @@ Update that README too when a change affects how Ouroboros is used.
 ## Git and GitHub (set up 2026-12-07)
 - Private repo **github.com/PizzaTheHut3/ouroboros** (remote `github`); `origin` is still upstream
   `hydra-synth/hydra`, for pulling future Hydra changes.
-- Work happens on the local branch **`ouroboros`**, which tracks `github/main` (push with `git push`). Local `main`
+- Work happens on the local branch **`ouroboros`**, which tracks `github/main`. `push.default = upstream` is set
+  in this repo's git config, so a plain `git push` sends it to `main`. Local `main`
   is upstream's history, untouched.
 - The first commit, `8d19e5f`, has every change up to the rename. The repo `README.md` is a new Ouroboros README with
   credits and licences; Hydra's own README moved to `docs/hydra-README.md`.
