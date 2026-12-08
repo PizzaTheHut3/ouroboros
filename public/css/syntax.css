@@ -1,0 +1,78 @@
+/* hydra@home: syntax highlighting colours and code font.
+   The values are CSS variables set by src/lib/editor-settings.js from the
+   settings panel (gear icon). Loaded after tomorrow-night-eighties.css, by the
+   editor (index.html) and the display window (display.html).
+   Selectors are one class more specific than the theme's, so they win. */
+
+:root {
+  --hl-text: #cccccc;
+  --hl-comment: #8c8c8c;
+  --hl-number: #f99157;
+  --hl-string: #ffcc66;
+  --hl-keyword: #cc99cc;
+  --hl-operator: #aaaaaa;
+  --hl-name: #e0e0e0;
+  --hl-source: #ff6b81;
+  --hl-geometry: #6fb3ff;
+  --hl-color: #8fdc8f;
+  --hl-blend: #d9a0ff;
+  --hl-modulate: #5ee0d0;
+  --hl-output: #ffffff;
+  --hl-global: #ffd08a;
+  --code-font: monospace;
+  --code-size: 18px;
+}
+
+/* font */
+.cm-s-tomorrow-night-eighties.CodeMirror,
+#display-code.CodeMirror {
+  font-family: var(--code-font);
+  font-size: var(--code-size);
+}
+#editor-container .console {
+  font-family: var(--code-font);
+}
+
+/* "wrap lines halfway across the screen": the editor ends at the middle of the
+   window (it starts 15px in), so CodeMirror's line wrapping breaks lines there.
+   The display window's code overlay stops at its middle too. */
+.wrap-half .cm-s-tomorrow-night-eighties.CodeMirror {
+  width: calc(50vw - 15px);
+}
+.wrap-half #display-code.CodeMirror {
+  right: 50%;
+}
+
+/* plain text (and everything while highlighting is off) */
+.cm-s-tomorrow-night-eighties .CodeMirror-line > span,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-bracket,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-punctuation {
+  color: var(--hl-text);
+}
+.syntax-off .cm-s-tomorrow-night-eighties .CodeMirror-line span span {
+  color: var(--hl-text) !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+}
+
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-comment { color: var(--hl-comment); font-style: italic; }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-number,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-atom { color: var(--hl-number); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-string,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-string-2 { color: var(--hl-string); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-keyword { color: var(--hl-keyword); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-operator { color: var(--hl-operator); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-variable,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-variable-2,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-variable-3,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-property,
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-def { color: var(--hl-name); }
+
+/* Hydra names (src/lib/hydra-syntax.js) */
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-source { color: var(--hl-source); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-geometry { color: var(--hl-geometry); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-color { color: var(--hl-color); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-blend { color: var(--hl-blend); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-modulate { color: var(--hl-modulate); }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-output { color: var(--hl-output); font-weight: bold; }
+.cm-s-tomorrow-night-eighties .CodeMirror-line span.cm-hydra-global { color: var(--hl-global); }

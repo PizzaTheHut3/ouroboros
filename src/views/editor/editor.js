@@ -11,6 +11,7 @@ import EventEmitter from 'nanobus'
 import keymaps from './keymaps.js'
 import Mutator from './randomizer/Mutator.js'
 import beautify from 'js-beautify'
+import { useHydraMode } from '../../lib/hydra-syntax.js' // hydra@home: Hydra-aware highlighting
 
 var isShowing = true
 
@@ -67,6 +68,7 @@ export default class Editor extends EventEmitter {
 
     this.cm = CodeMirror.fromTextArea(parent, opts)
     window.cm = this.cm
+    useHydraMode(this.cm) // hydra@home: mode 'hydra' (src/lib/hydra-syntax.js)
     this.cm.refresh()
 
     // this.show()
@@ -91,9 +93,41 @@ export default class Editor extends EventEmitter {
     return this.cm.getValue()
   }
 
+  // hydra@home: formatting keeps your place. Upstream's setValue() put the cursor
+  // at the start and scrolled to the top. Formatting only changes whitespace, so
+  // the cursor is found again by counting the non-whitespace characters before
+  // it, and the view scrolls so that line stays at the same height on screen.
   formatCode() {
-    const formatted = beautify(this.cm.getValue(), { indent_size: 2, "break_chained_methods": true, "indent_with_tabs": true})
-    this.cm.setValue(formatted)
+    const cm = this.cm
+    const before = cm.getValue()
+    const formatted = beautify(before, { indent_size: 2, "break_chained_methods": true, "indent_with_tabs": true})
+    if (formatted === before) return
+
+    const cursor = cm.getCursor()
+    const scroll = cm.getScrollInfo()
+    const cursorScreenY = cm.charCoords(cursor, 'local').top - scroll.top
+
+    // non-whitespace characters before the cursor in the old text
+    const offset = cm.indexFromPos(cursor)
+    let solid = 0
+    for (let i = 0; i < offset; i++) if (!/\s/.test(before[i])) solid++
+    // the same spot in the new text (just after that many non-whitespace characters)
+    let newOffset = 0
+    if (solid > 0) {
+      let seen = 0
+      for (let i = 0; i < formatted.length; i++) {
+        if (!/\s/.test(formatted[i]) && ++seen === solid) { newOffset = i + 1; break }
+      }
+      if (seen < solid) newOffset = formatted.length
+    }
+
+    cm.operation(() => {
+      cm.setValue(formatted)
+      const pos = cm.posFromIndex(newOffset)
+      cm.setCursor(pos, null, { scroll: false })
+      const top = cm.charCoords(pos, 'local').top - cursorScreenY
+      cm.scrollTo(scroll.left, Math.max(0, top))
+    })
   }
 
   addCodeToTop(code = '') {

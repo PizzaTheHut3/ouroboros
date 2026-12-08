@@ -1,0 +1,49 @@
+/* hydra@home: collapsible toolbar (src/views/toolbar.js, src/stores/toolbar-store.js).
+   The » button at the right end slides the other buttons away to the right and
+   brings them back. The width animates with the grid 1fr → 0fr trick. */
+
+#toolbar-container {
+  display: flex;
+  align-items: center;
+}
+
+#toolbar-items {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: grid-template-columns 320ms cubic-bezier(0.22, 0.8, 0.24, 1), opacity 240ms ease;
+}
+
+#toolbar-items.collapsed {
+  grid-template-columns: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toolbar-items-inner {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: transform 320ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+#toolbar-items.collapsed .toolbar-items-inner {
+  transform: translateX(40px);
+}
+
+/* the » turns into « while collapsed */
+#toolbar-toggle-icon {
+  transition: transform 320ms cubic-bezier(0.22, 0.8, 0.24, 1), opacity 200ms ease;
+}
+
+#toolbar-toggle-icon.collapsed {
+  transform: rotate(180deg);
+  opacity: 0.5;
+}
+
+#toolbar-toggle-icon.collapsed:hover { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  #toolbar-items, .toolbar-items-inner, #toolbar-toggle-icon { transition: none; }
+}

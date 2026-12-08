@@ -1,4 +1,5 @@
 import repl from './repl-v2.js'
+import { refreshHydraNames } from '../lib/hydra-syntax.js' // hydra@home
 // console.log('ENVIRONMENT IS', process.env.NODE_ENV)
 
 export default function store(state, emitter) {
@@ -11,6 +12,13 @@ export default function store(state, emitter) {
   // if backend gallery endpoint supplied, then enable gallery functionality
   const SERVER_URL = import.meta.env.VITE_SERVER_URL
   state.serverURL = SERVER_URL !== undefined ? SERVER_URL : null
+
+  // hydra@home: messages from the background compiler (Hydra.js); kept in state so re-renders don't erase them
+  emitter.on('log: message', (msg, isError = false) => {
+    state.errorMessage = msg
+    state.isError = isError
+    emitter.emit('render')
+  })
 
   window._reportError = (err) => {
     state.errorMessage = err.message
@@ -29,6 +37,7 @@ export default function store(state, emitter) {
       state.errorMessage = info.errorMessage
       state.isError = info.isError
       if(callback) callback(info.codeString, info.isError)
+      refreshHydraNames() // hydra@home: re-highlight if setFunction/loadScript added functions
       emitter.emit('render')
     })
 
@@ -42,7 +51,7 @@ export default function store(state, emitter) {
     const a = document.createElement('a')
     a.style.display = 'none'
     let d = new Date()
-    a.download = `hydra-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}.${d.getMinutes()}.${d.getSeconds()}.js`
+    a.download = `ouroboros-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}.${d.getMinutes()}.${d.getSeconds()}.js`
     a.href = URL.createObjectURL(data)
     a.click()
 
@@ -79,6 +88,20 @@ export default function store(state, emitter) {
     }
     // state.showInfo = !state.showInfo
     //emitter.emit('render')
+  })
+
+  // hydra@home: function reference panel
+  state.showReference = false
+  emitter.on('ui: toggle reference', () => {
+    state.showReference = !state.showReference
+    emitter.emit('render') // main.js puts the "reference-open" class on <body>
+  })
+
+  // hydra@home: settings panel (src/views/Settings.js)
+  state.showSettings = false
+  emitter.on('ui: toggle settings', () => {
+    state.showSettings = !state.showSettings
+    emitter.emit('render')
   })
 
   emitter.on('ui: show info', () => {

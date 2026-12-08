@@ -1,0 +1,98 @@
+/* hydra@home: record button (src/views/recorder-view.js) */
+
+/* while recording (and the countdown) Hydra renders 1080x1920: show it letterboxed */
+body.recording #hydra-canvas {
+  object-fit: contain;
+}
+
+#recorder-pill {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  z-index: 95;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid #fff;
+  color: #fff;
+  font: 13px monospace;
+}
+#recorder-pill.visible { display: flex; }
+#recorder-pill.error { border-color: #f66; }
+#recorder-pill button,
+#recorder-result button {
+  font: 12px monospace;
+  background: #000;
+  color: #fff;
+  border: 1px solid #fff;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+#recorder-pill button:hover,
+#recorder-result button:hover { background: #fff; color: #000; }
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f33;
+  animation: rec-blink 1s steps(2, start) infinite;
+}
+@keyframes rec-blink { to { visibility: hidden; } }
+
+.rec-meter {
+  width: 70px;
+  height: 6px;
+  background: #333;
+}
+.rec-meter > span {
+  display: block;
+  height: 100%;
+  background: #6f6;
+}
+.rec-warn { color: #fc6; }
+
+#recorder-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font: bold 160px monospace;
+  color: #fff;
+  text-shadow: 0 0 20px #000;
+}
+
+#recorder-result {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid #fff;
+  color: #fff;
+  font: 13px monospace;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+#recorder-result video {
+  height: min(60vh, 480px);
+  aspect-ratio: 9 / 16;
+  background: #000;
+}
+.rec-info { display: flex; flex-direction: column; gap: 8px; max-width: 280px; }
+.rec-title { font-weight: bold; word-break: break-all; }
+.rec-path { color: #aaa; word-break: break-all; }
+.rec-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+#record-icon { color: #e44; }
+#record-icon:hover { color: #f88; }

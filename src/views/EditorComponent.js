@@ -5,6 +5,7 @@ import Component from 'choo/component'
 import HydraEditor from './editor/editor.js'
 // import HydraEditor from './editor-cm6/editor.js'
 import log from './editor/log.js'
+import { setupTapTempo } from '../lib/tap-tempo.js' // hydra@home: Ctrl+Shift+B tap tempo
 
 export default class Editor extends Component {
   constructor (id, state, emit) {
@@ -20,6 +21,10 @@ export default class Editor extends Component {
    this.editor.on("*", (e, args) => {
        this.emit(e, args)
    })
+   // hydra@home: tap tempo (sets window.bpm and rewrites the `bpm = …` line)
+   if (!window.hydraHomeTapTempo) {
+     setupTapTempo({ getEditor: () => this.editor && this.editor.cm, log: (msg) => log.log(msg) })
+   }
    // hacky, maybe not necessary
    this.innerText = document.getElementsByClassName('CodeMirror')[0]
    this.innerText.style.transition = 'opacity 0.5s'

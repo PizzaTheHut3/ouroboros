@@ -1,0 +1,11 @@
+/* hydra@home: display mode (src/lib/display-window.js) */
+
+/* While the display window is open, Hydra renders at the display's size.
+   The editor window shows the same picture letterboxed instead of stretched. */
+body.display-open #hydra-canvas {
+  object-fit: contain;
+}
+
+/* toolbar: display icons that are switched on / off */
+.icon.icon-on { color: #fff; }
+.icon.icon-off { opacity: 0.4; }

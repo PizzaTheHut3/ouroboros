@@ -1,0 +1,62 @@
+/* hydra@home: cursor options (the "cursor" page of the settings panel).
+   Variables and html classes are set by applySettings (src/lib/editor-settings.js);
+   cm-fat-cursor, blink and the line highlight by src/lib/cursor-style.js.
+   .cur-preview is the sample cursor in the settings panel. */
+
+/* line (stock look, with thickness and colour) */
+html.cur-line .cm-s-tomorrow-night-eighties .CodeMirror-cursor,
+html.cur-line .cur-preview-cursor {
+  border-left: var(--cur-width) solid var(--cur-color);
+  background: none;
+}
+
+/* block: covers the character, a little see-through so the letter shows */
+html.cur-block .cm-s-tomorrow-night-eighties .CodeMirror-cursor,
+html.cur-block .cur-preview-cursor {
+  border: 0 !important;
+  background: var(--cur-color);
+  opacity: 0.75;
+}
+
+/* underline: a bar under the character */
+html.cur-underline .cm-s-tomorrow-night-eighties .CodeMirror-cursor,
+html.cur-underline .cur-preview-cursor {
+  border: 0 !important;
+  background: linear-gradient(to bottom, transparent calc(100% - var(--cur-width)), var(--cur-color) 0);
+}
+
+/* invert: shows the opposite of whatever is under it, so it stands out on any background */
+html.cur-invert .cm-s-tomorrow-night-eighties .CodeMirror-cursor,
+html.cur-invert .cur-preview-cursor {
+  mix-blend-mode: difference;
+  opacity: 1;
+}
+
+/* the cursors layer sits above the text, so invert and block reach the picture and letters */
+html.cur-invert .cm-s-tomorrow-night-eighties div.CodeMirror-cursors { z-index: 4; }
+
+/* outline */
+html.cur-outline-dark .cm-s-tomorrow-night-eighties .CodeMirror-cursor,
+html.cur-outline-dark .cur-preview-cursor {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.9);
+}
+html.cur-outline-glow .cm-s-tomorrow-night-eighties .CodeMirror-cursor,
+html.cur-outline-glow .cur-preview-cursor {
+  box-shadow: 0 0 6px 2px var(--cur-color), 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+/* mouse pointer: a bigger, outlined pointer everywhere (over the picture and the
+   code too), except on buttons and form controls, which keep their usual pointer
+   so they still look clickable */
+html.mouse-custom,
+html.mouse-custom body,
+html.mouse-custom *:not(button):not(input):not(select):not(textarea):not(label):not(.icon):not(a):not(.ref-fn-sig):not(.set-color) {
+  cursor: var(--mouse-cursor) !important;
+}
+
+/* the line the cursor is on */
+.cm-s-tomorrow-night-eighties .hh-cursor-line,
+.cur-preview-line.on {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 3px 0 0 var(--cur-color);
+}

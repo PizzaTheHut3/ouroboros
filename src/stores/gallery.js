@@ -128,7 +128,8 @@ export default class Gallery {
       this.code = this.decodeBase64(base64Code)
       this.foundSketch = true
     } else {
-      this.setRandomSketch()
+      // hydra@home: start with an empty editor instead of a random example
+      this.code = ''
     }
     callback(this.code, this.foundSketch)
   }

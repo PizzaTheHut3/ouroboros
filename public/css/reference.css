@@ -1,0 +1,321 @@
+/* hydra@home: function reference panel */
+
+:root {
+  --ref-width: min(440px, 45vw);
+  --ref-speed: 280ms;
+  --ref-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* While open, the canvas, editor and toolbar bar make room on the right.
+   The width change is animated together with the panel sliding in. */
+#hydra-ui,
+#editor-container,
+#info-container {
+  transition: width var(--ref-speed) var(--ref-ease);
+}
+
+body.reference-open #hydra-ui,
+body.reference-open #editor-container,
+body.reference-open #info-container {
+  width: calc(100% - var(--ref-width));
+}
+
+/* Closed: parked off-screen to the right. visibility flips only after the
+   slide-out finishes, so the closed panel can't be tabbed into. */
+#reference-panel {
+  display: flex;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform var(--ref-speed) var(--ref-ease),
+    visibility 0s linear var(--ref-speed);
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: var(--ref-width);
+  height: 100%;
+  z-index: 90;
+  flex-direction: column;
+  background: #000;
+  border-left: 1px solid #fff;
+  color: #fff;
+  font-family: 'Chivo', sans-serif;
+  box-sizing: border-box;
+}
+
+body.reference-open #reference-panel {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform var(--ref-speed) var(--ref-ease),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hydra-ui, #editor-container, #info-container, #reference-panel,
+  .ref-collapsible, .ref-chevron {
+    transition: none !important;
+  }
+}
+
+.ref-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px 6px 14px;
+  border-bottom: 1px solid #fff;
+}
+
+.ref-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ref-search {
+  flex: 1;
+  min-width: 0;
+  background: #000;
+  color: #fff;
+  border: 1px solid #666;
+  padding: 5px 8px;
+  font-family: monospace;
+  font-size: 13px;
+  outline: none;
+}
+
+.ref-search:focus {
+  border-color: #fff;
+}
+
+.ref-close {
+  margin: 6px 10px;
+}
+
+/* "extras" switch: show/hide functions that aren't in stock Hydra */
+.ref-extras {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  color: #888;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ref-extras.on {
+  color: #fff;
+}
+
+.ref-extras:focus-visible {
+  outline: 1px solid #ffcc66;
+  outline-offset: 2px;
+}
+
+.ref-switch {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  border: 1px solid #888;
+  border-radius: 8px;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.ref-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #888;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.ref-extras.on .ref-switch {
+  border-color: #ffcc66;
+}
+
+.ref-extras.on .ref-switch::after {
+  background: #ffcc66;
+  transform: translateX(12px);
+}
+
+.ref-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 14px 40px;
+}
+
+.ref-body::-webkit-scrollbar { width: 10px; }
+.ref-body::-webkit-scrollbar-track { background: #000; border-left: 1px solid #333; }
+.ref-body::-webkit-scrollbar-thumb { background: #000; border: 2px solid #fff; }
+
+.ref-section-title {
+  position: sticky;
+  top: -4px;
+  margin: 0 -14px;
+  background: #000;
+  border-bottom: 1px solid #333;
+  z-index: 1;
+}
+
+.ref-section-toggle {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: 11px 14px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: 'Chivo', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ref-section-toggle:hover {
+  background: #111;
+}
+
+.ref-section-toggle:focus-visible {
+  outline: 1px solid #ffcc66;
+  outline-offset: -1px;
+}
+
+.ref-chevron {
+  display: inline-block;
+  width: 1em;
+  margin-right: 6px;
+  color: #ffcc66;
+  transform: rotate(90deg);
+  transition: transform 200ms ease;
+}
+
+.ref-section.collapsed .ref-chevron {
+  transform: rotate(0deg);
+}
+
+/* Collapse/expand animation (grid rows animate between 0 and the content height) */
+.ref-collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms ease;
+}
+
+.ref-section.collapsed .ref-collapsible {
+  grid-template-rows: 0fr;
+}
+
+/* while searching, matches are shown even in collapsed sections */
+.ref-body.searching .ref-section.collapsed .ref-collapsible {
+  grid-template-rows: 1fr;
+}
+
+.ref-body.searching .ref-section.collapsed .ref-chevron {
+  transform: rotate(90deg);
+}
+
+.ref-collapsible-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ref-count {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 300;
+  color: #888;
+}
+
+.ref-section-about {
+  margin: 10px 0 10px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.ref-fn {
+  padding: 10px 0;
+  border-bottom: 1px dashed #333;
+}
+
+.ref-fn-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ref-sig {
+  font-family: monospace;
+  font-size: 13px;
+  color: #ffcc66;
+  cursor: copy;
+  overflow-wrap: anywhere;
+}
+
+.ref-sig:hover {
+  background: #fff;
+  color: #000;
+}
+
+.ref-sig.copied {
+  background: #6f6;
+  color: #000;
+}
+
+.ref-origin {
+  flex: none;
+  font-size: 10px;
+  color: #000;
+  background: #8cf;
+  padding: 1px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.ref-blurb {
+  margin: 5px 0 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ref-inputs {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 10px;
+  border-left: 2px solid #333;
+}
+
+.ref-inputs li {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ref-input-name {
+  font-family: monospace;
+  color: #9ef;
+  margin-right: 8px;
+}
+
+.ref-input-desc {
+  color: #bbb;
+}
+
+.ref-no-inputs {
+  margin: 0;
+  font-size: 11px;
+  color: #666;
+}
+
+/* toolbar button highlight while open */
+body.reference-open #reference-icon {
+  color: #ffcc66;
+}

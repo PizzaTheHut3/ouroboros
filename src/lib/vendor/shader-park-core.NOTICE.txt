@@ -1,0 +1,4 @@
+﻿shader-park-core 0.2.8 (dist/shader-park-core.esm.js), from https://unpkg.com/shader-park-core@0.2.8/
+Shader Park by Peter Whidden, Torin Blankensmith and contributors: https://github.com/shader-park/shader-park-core
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Unmodified. Bundled locally so hydra@home works offline.
