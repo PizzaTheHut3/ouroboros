@@ -40,6 +40,7 @@ export const ORIGIN = {
   graua: 'color', colcross: 'color', coldot: 'color', colboost: 'color', colreflect: 'color', hsvshift: 'color',
   blinking: 'soft-patterns', blobs: 'soft-patterns', softconcentric: 'soft-patterns',
   phasenoise: 'soft-patterns', sdfmove: 'soft-patterns', smoothsun: 'soft-patterns',
+  cube: '3d', sphere: '3d', plane: '3d', cylinder: '3d', torus: '3d',
   // stock functions that a library replaces (still standard names)
   scroll: 'changed by hydra-wrap', scrollX: 'changed by hydra-wrap', scrollY: 'changed by hydra-wrap',
   modulateScrollX: 'changed by hydra-wrap', modulateScrollY: 'changed by hydra-wrap',
@@ -168,6 +169,15 @@ export const BLURBS = {
 
   wrap: 'Wraps the coordinates using the current hydraWrap setting.'
 }
+
+// ---- hydra-3d (Ouroboros): 3D shapes wrapped in an output
+Object.assign(BLURBS, {
+  cube: 'A 3D cube with an output or source (o0–o15, s0–s3) on every face, e.g. cube(o1). Rotation in radians around each axis; spin turns it around the vertical axis (radians per second); shade adds light and shadow (0 = flat). Every number can be a function or an array. To wrap a chain, send it to an output first. The background is transparent, so .layer() puts it over something.',
+  sphere: 'A 3D ball with an output or source wrapped once around it, like a world map, e.g. sphere(o1, 0.6, 0, () => time). Same rotation, spin and shade inputs as cube.',
+  plane: 'A flat card in 3D showing a whole output at its own shape, e.g. plane(o1, 0.6, () => Math.sin(time) * 0.5). plane(o0, 1, 0, 0, 0, 0) covers the screen exactly, a good start for feedback.',
+  cylinder: 'A 3D tube with an output wrapped once around its side, and the whole output on each end. height is its full height (1 = the screen height).',
+  torus: 'A 3D ring (doughnut) with an output wrapped around the ring and around the tube. size is the ring radius, thickness the tube radius.'
+})
 
 // Changed descriptions for stock functions a built-in library replaces.
 // (These are still standard Hydra names, so they stay visible with extras hidden.)

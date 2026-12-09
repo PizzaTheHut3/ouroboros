@@ -85,7 +85,7 @@ Update that README too when a change affects how Ouroboros is used.
     It must load **after** `hydra-outputs.js`: it reuses `oS` when present (keeping the
     filtering), and would otherwise recreate the output framebuffers.
   - Load order (in `loadBuiltInExtensions`): outputs, fractals, text, noise, pattern, cond, color, softpattern, wrap,
-    iterate, instance, srcarray (change 4c).
+    iterate, instance, srcarray (change 4c), 3d (change 4d).
   - `hydra-iterate.js`: **written for hydra@home**, not from upstream. Built-in versions of the patterns in the Hydra
     "Automatic patches" guide, all plain JS that builds ordinary chains:
     - `src.iterate(n, (s, i, t) => s...)`: i is 1..n, t = i/n. A step that returns `undefined` keeps the chain; a
@@ -201,6 +201,29 @@ Update that README too when a change affects how Ouroboros is used.
   128/128 at the beat; add yellow mid-way; mult black; easeInOutCubic 239/16 at a quarter; transition 0.5 holds then
   changes; `.fast(2)`; layer and sub; scrollX after it; plain `src(o0)` unchanged; errors for a chain, unknown mode or
   ease; still works after `hydraWrap.setMirror()`.
+
+### 4d. 3D shapes that wrap an output (`public/extensions/hydra-3d.js`, written for Ouroboros, 2026-12-09)
+- Sources `cube`, `sphere`, `plane`, `cylinder`, `torus`. Each takes an output/source as its first input (default
+  `o0`) and wraps it around the shape: `cube(o1).out()`. Common inputs: `size`, `rotX`, `rotY`, `rotZ` (radians,
+  applied X then Y then Z), `spin` (extra radians/s around the vertical axis, default 0.2), `shade` (0 flat to 1 full
+  lambert light). `cylinder` adds `height` and `torus` adds `thickness`, both right after `size`. Being normal float
+  inputs, all of them accept numbers, functions and Hydra arrays.
+- Each is one `setFunction` of type `src` with a `sampler2D` input: per pixel a ray from a fixed camera (z = 3, focal 3,
+  so at z = 0 the screen is 2 units high and `size` 1 = full height) is turned into the shape's space (`v * R` =
+  inverse rotation) and intersected analytically (box slabs, sphere, plane, cylinder side + caps); the torus is
+  sphere-traced (max 96 steps) inside its bounding sphere. Misses return `vec4(0)`, so `.layer()` works.
+- UVs: plane = whole feed at the screen's aspect (`plane(o0, 1, 0, 0, 0, 0)` covers the screen exactly); cube = whole
+  feed per face; sphere = equirectangular, seam at the back; cylinder = once around + whole feed on each cap; torus =
+  once around ring and tube.
+- The globals are wrapped (`window.X` and `hydra.synth.X`): a chain as the first input throws a clear message, because
+  Hydra would inline the chain's GLSL where a sampler is expected and fail with a GLSL error. Send chains to an output.
+- Limit: one shape per call, no shared depth buffer, so layered shapes don't hide each other by depth.
+- Shader Park's own `sphere`/`torus`/`cylinder` inside sculpt functions are unaffected (its eval scope shadows the
+  globals); checked with `sculptToHydraRenderer(() => { torus(0.4, 0.15); sphere(0.2) })`. None of the 171 shuffle
+  sketches use these names outside Shader Park.
+- Reference panel: blurbs and origin tag `3d` in `reference-data.js` (inputs come live from `glslTransforms`).
+- Verified (headless Chromium, SwiftShader): all five render; functions and arrays as inputs; `.layer()`, `.scrollX()`,
+  feedback (`cube(o0)` into `src(o0)` chain); the chain error shows in the editor's bottom line.
 
 ### 4b. Shader Park (`src/lib/vendor/shader-park-core.esm.js`, `setupShaderPark()` in `Hydra.js`)
 - shader-park-core **0.2.8**, unmodified, Apache-2.0 (see `shader-park-core.NOTICE.txt` beside it). It's a self-contained
