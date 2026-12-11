@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/ouroboros-logo.svg" alt="Ouroboros logo: a rainbow snake eating its own tail" width="200"></p>
+
 # Ouroboros
 
 Ouroboros is an offline fork of the [Hydra](https://hydra.ojack.xyz) live-coding video synth by Olivia Jack and
