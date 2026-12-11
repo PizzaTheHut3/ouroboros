@@ -1,5 +1,5 @@
 // hydra@home: editor settings (syntax highlighting on/off, its colours, the
-// code font). Saved in localStorage and applied as CSS variables on <html>
+// code font, autocomplete on/off). Saved in localStorage and applied as CSS variables on <html>
 // (see public/css/syntax.css), in this window and in the display window.
 // The settings panel is src/views/Settings.js.
 
@@ -100,6 +100,7 @@ export const DEFAULTS = {
   font: 'monospace',
   fontSize: 18,
   wrapHalf: false, // wrap code lines at the middle of the screen instead of the right edge
+  autocomplete: false, // suggest Hydra names while typing (src/lib/autocomplete.js)
   cursor: null, // filled with CURSOR_DEFAULTS below
 }
 
@@ -208,6 +209,7 @@ export function normalizeSettings (saved) {
   if (saved.colors) Object.keys(DEFAULTS.colors).forEach((k) => { if (isColor(saved.colors[k])) s.colors[k] = saved.colors[k] })
   s.highlight = saved.highlight !== false
   s.wrapHalf = saved.wrapHalf === true
+  s.autocomplete = saved.autocomplete === true
   s.preset = typeof saved.preset === 'string' ? saved.preset : DEFAULTS.preset
   if (s.preset === 'hydra@home') s.preset = 'ouroboros' // the default preset's name before the rename
   s.cursor = normalizeCursor(saved.cursor)

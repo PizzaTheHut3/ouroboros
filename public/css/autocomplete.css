@@ -1,0 +1,57 @@
+/* hydra@home: the autocomplete list (src/lib/autocomplete.js), styled to sit
+   over the picture like the editor: dark, the code font, names in their
+   highlighting colours (the --hl-* variables from the settings panel). */
+
+.CodeMirror-hints {
+  z-index: 1000;
+  background: rgba(20, 20, 20, 0.94);
+  border: 1px solid #555;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  font-family: var(--code-font);
+  font-size: calc(var(--code-size) * 0.8);
+  max-height: 16em;
+  max-width: 70vw;
+}
+
+.CodeMirror-hint {
+  color: var(--hl-text);
+  padding: 1px 8px;
+}
+
+li.CodeMirror-hint-active {
+  background: #3a3a5a;
+  color: var(--hl-text);
+}
+
+.CodeMirror-hint .hh-hint-name.cm-hydra-source { color: var(--hl-source); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-geometry { color: var(--hl-geometry); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-color { color: var(--hl-color); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-blend { color: var(--hl-blend); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-modulate { color: var(--hl-modulate); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-output { color: var(--hl-output); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-global { color: var(--hl-global); }
+.CodeMirror-hint .hh-hint-name.cm-hydra-name { color: var(--hl-name); }
+html.syntax-off .CodeMirror-hint .hh-hint-name { color: var(--hl-text); }
+
+.CodeMirror-hint .hh-hint-sig {
+  color: var(--hl-comment);
+  margin-left: 2px;
+}
+
+.hh-hint-blurb {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  max-width: 70vw;
+  padding: 4px 8px;
+  background: rgba(20, 20, 20, 0.94);
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #bbb;
+  font-family: Chivo, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+  pointer-events: none;
+}
