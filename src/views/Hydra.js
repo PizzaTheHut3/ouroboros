@@ -10,6 +10,7 @@ import { showShaderProgress } from './ShaderLoading.js'
 import { setupDisplayWindow } from './../lib/display-window.js' // hydra@home: display mode
 import { setupRecorder } from './../lib/recorder.js' // hydra@home: record button
 import { installDefaultForUndefined } from './../lib/empty-args.js' // Local change: osc(, 1) keeps defaults
+import { mediaFolder, installMediaSources } from './../lib/media-folder.js' // Local change: s0.initImage("name") from a media folder
 // hydra@home: Shader Park, bundled locally (Apache-2.0, see lib/vendor/shader-park-core.NOTICE.txt)
 import { sculptToHydraRenderer as spSculptToHydraRenderer } from './../lib/vendor/shader-park-core.esm.js'
 
@@ -125,6 +126,12 @@ export default class HydraCanvas extends Component {
     window.hydraStandardFunctions = new Set(Object.keys(this.hydra.generator.glslTransforms))
     this.loadBuiltInExtensions()
     this.setupShaderPark()
+    // Local change: s0.initImage("cat") / s0.initVideo("clip") find files in the media folder
+    // chosen in settings > media (lib/media-folder.js, CLAUDE.md change 20)
+    installMediaSources(this.hydra, {
+      report: (msg, isError) => setTimeout(() => this.emit('log: message', String(msg), !!isError), 0)
+    })
+    mediaFolder.ready()
     //  if(environment !== 'local') {
     // osc().out()
 

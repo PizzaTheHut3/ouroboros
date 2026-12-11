@@ -103,11 +103,13 @@ body.reference-open #settings-panel {
   border-bottom: 1px solid #333;
 }
 
+/* Local change: five tabs (media added); they shrink and share the width so none falls off the edge */
 .set-tab {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   height: auto;
   margin: 0;
-  padding: 8px 6px;
+  padding: 8px 2px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -118,7 +120,8 @@ body.reference-open #settings-panel {
   font-weight: 700;
   line-height: 1.4;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -561,3 +564,36 @@ html.cur-underline .cur-preview-cursor { width: 100%; }
 }
 
 .set-button:hover { border-color: #fff; }
+
+/* Ouroboros: media page (media folder for s0.initImage("name"), CLAUDE.md change 20) */
+.set-note code { color: #ffcc66; font-size: 12px; }
+.set-media-status.set-error { color: #ff6b6b; }
+.set-media-buttons { flex-wrap: wrap; gap: 6px; }
+.set-media-buttons .set-button { width: auto; flex: 1; margin: 0; padding: 6px 4px; white-space: nowrap; }
+.set-media-buttons .set-button[hidden] { display: none; }
+.set-media-filter { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 4px; }
+.set-media-filter[hidden] { display: none; }
+.set-media-list { margin-top: 8px; }
+.set-media-file {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 3px 4px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: #ddd;
+  font-family: monospace;
+  font-size: 12px;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+.set-media-file:hover { background: #222; color: #fff; }
+.set-media-file.copied { background: #333; color: #ffcc66; }
+.set-media-kind { flex: none; width: 26px; color: #888; }
+.set-media-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
