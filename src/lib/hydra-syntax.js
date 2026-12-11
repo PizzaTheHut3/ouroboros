@@ -64,7 +64,7 @@ function buildNames () {
   if (t) {
     Object.values(t).forEach((f) => {
       if (f.name.startsWith('_')) return // hydra@home internal helpers
-      const cls = TYPE_CLASS[f.type]
+      const cls = TYPE_CLASS[f.refType || f.type] // refType: hydra-apply's applyX count as modulate
       if (cls) map.set(f.name, cls)
     })
   }

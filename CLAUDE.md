@@ -96,7 +96,7 @@ Update that README too when a change affects how Ouroboros is used.
     It must load **after** `hydra-outputs.js`: it reuses `oS` when present (keeping the
     filtering), and would otherwise recreate the output framebuffers.
   - Load order (in `loadBuiltInExtensions`): outputs, fractals, text, noise, pattern, cond, color, softpattern, wrap,
-    iterate, instance, srcarray (change 4c), 3d (change 4d).
+    iterate, instance, srcarray (change 4c), 3d (change 4d), apply (change 21).
   - `hydra-iterate.js`: **written for hydra@home**, not from upstream. Built-in versions of the patterns in the Hydra
     "Automatic patches" guide, all plain JS that builds ordinary chains:
     - `src.iterate(n, (s, i, t) => s...)`: i is 1..n, t = i/n. A step that returns `undefined` keeps the chain; a
@@ -668,6 +668,25 @@ Update that README too when a change affects how Ouroboros is used.
   webm video by name and from a subfolder; `initImage` on a video; unknown name falls back with the log note;
   `hush()` releases all four; reload restores the folder (permission granted, 3 files); a 1000×1000 70-frame GIF
   (280 MB) took the streaming path and showed frames 0, 5 and 69 with the exact colours.
+
+### 21. Masked color functions: `applyShift(mask, ...)` etc. (`public/extensions/hydra-apply.js`, 2026-12-11)
+- For every color-type function X there is `applyX(mask, ...X's inputs)` (same defaults):
+  `result = mix(image, image.X(...), clamp(luminance(mask), 0, 1))`. So `osc(10).applyShift(noise(1), .1)` shifts
+  by nothing where the noise is black, by .1 where it's white, by .05 at mid grey. For additive/scaling functions
+  (shift, brightness, color...) that equals scaling X's amount by the mask.
+- 22 functions: the stock color ones and lib-color's, except stock `sum` (its GLSL doesn't compile upstream).
+  Color functions added later with `setFunction` (or re-defined) get one too: `generator.setFunction` is wrapped
+  (also `synth.setFunction` / `window.setFunction`). An existing function named `applyX` is never replaced.
+- Each is a Hydra `combine` function; its GLSL carries a renamed copy of X's function (`_applyBase_X`), so it
+  doesn't depend on X being in the chain. Loaded last in `loadBuiltInExtensions`.
+- **Filed under Modulate** (the user's choice): the transform carries `refType: 'combineCoord'`, which the reference
+  panel (`Reference.js`), highlighting (`hydra-syntax.js`) and autocomplete read before `type`. Also `blurb`
+  (used when `BLURBS` has none), `applyOf`, origin tag `apply`, and the texture argument is shown as `mask`.
+- Also fixed in `Reference.js`: Blend and Modulate entries listed Hydra's internal vec4 `color` input as an extra
+  argument (`.blend( texture, color, amount )`); now `.blend( texture, amount )`, like autocomplete.
+- Verified (headless Chromium): all 22 compile with raw GL; `solid(.2,.4,.6).applyShift(m, .1)` gives r 51 with a
+  black mask, 76 (= `shift(.1)`) with white, 64 with mid grey; a chain as mask; a user `setFunction` color function
+  got `applyMyRed`; Modulate shows 33 entries.
 
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly

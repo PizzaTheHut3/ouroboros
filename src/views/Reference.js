@@ -53,7 +53,7 @@ export default class Reference extends Component {
     // shader functions, grouped by type
     TYPE_SECTIONS.forEach(({ type, title, about }) => {
       const fns = Object.values(transforms)
-        .filter((t) => t.type === type && !t.name.startsWith('_')) // hydra@home: '_' = internal helpers
+        .filter((t) => (t.refType || t.type) === type && !t.name.startsWith('_')) // hydra@home: '_' = internal helpers; refType: hydra-apply's applyX go under Modulate
         .sort((a, b) => a.name.localeCompare(b.name))
       if (!fns.length) return
       const section = this.section(title, about, fns.length)
@@ -106,25 +106,33 @@ export default class Reference extends Component {
   shaderEntry (t) {
     const isMethod = t.type !== 'src'
     const needsTexture = t.type === 'combine' || t.type === 'combineCoord'
-    const args = t.inputs.map((i) => {
+    // Hydra's setFunction puts a vec4 'color' input first for these: that's the texture
+    // argument itself, shown once as 'texture' (or 'mask' for hydra-apply's applyX)
+    const own = needsTexture && t.inputs[0] && t.inputs[0].type === 'vec4' ? t.inputs.slice(1) : t.inputs
+    const texName = t.applyOf ? 'mask' : 'texture'
+    const args = own.map((i) => {
       const d = formatDefault(i)
       return d === null ? i.name : `${i.name} = ${d}`
     })
-    if (needsTexture) args.unshift('texture')
+    if (needsTexture) args.unshift(texName)
     const signature = `${isMethod ? '.' : ''}${t.name}( ${args.join(', ')} )`
 
-    const inputs = t.inputs.map((i) => {
+    const inputs = own.map((i) => {
       const d = formatDefault(i)
       const kind = i.type === 'sampler2D' ? 'source or output' : i.type
       return [i.name, d === null ? kind : `${kind}, default ${d}`]
     })
-    if (needsTexture) inputs.unshift(['texture', 'source or output to combine with, such as osc() or o1'])
+    if (needsTexture) {
+      inputs.unshift(t.applyOf
+        ? ['mask', `source or output; its brightness sets how much of ${t.applyOf}() is applied, such as noise() or o1`]
+        : ['texture', 'source or output to combine with, such as osc() or o1'])
+    }
 
     return this.entry({
       name: t.name,
       signature,
-      blurb: BLURBS[t.name] || GENERIC_BLURB[t.type] || '',
-      origin: ORIGIN[t.name],
+      blurb: BLURBS[t.name] || t.blurb || GENERIC_BLURB[t.type] || '',
+      origin: ORIGIN[t.name] || (t.applyOf ? 'apply' : undefined),
       inputs,
       // standard = a function stock Hydra has (even if a library changed it)
       standard: !window.hydraStandardFunctions || window.hydraStandardFunctions.has(t.name)
