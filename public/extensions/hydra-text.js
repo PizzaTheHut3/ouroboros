@@ -105,23 +105,41 @@ _hydraScope.srcRelMask = function (tex) {
         const fontWithSize = (size) => `${fontStyle} ${size} ${font}`;
 
         // Calculate dimensions
-        canvas.width = _hydra.width;
+        let width = _hydra.width;
         ctx.font = fontWithSize("1px");
         let padding = _hydra.width / 20;
         let textWidth = _hydra.width - padding;
         let fontSize = textWidth / ctx.measureText(longestLine).width;
-        canvas.height = fontSize * 1.4 * lines.length;
+        let height = fontSize * 1.4 * lines.length;
 
         if (isPercentage(config.fontSize)) fontSize *= getPercentage(config.fontSize);
         else if (config.fontSize !== "auto") fontSize = Number(config.fontSize.replace(/[^0-9.,]+/, ''));
         if (isPercentage(config.lineWidth)) config.lineWidth = fontSize * getPercentage(config.lineWidth);
 
-        fontSize *= config.canvasResize;
-        canvas.width *= config.canvasResize;
-        canvas.height *= config.canvasResize;
-        textWidth *= config.canvasResize;
-        padding *= config.canvasResize;
-        config.lineWidth *= config.canvasResize;
+        // hydra@home: srcRelMask() fits the text inside the output keeping its
+        // aspect, so it never shows more than canvasResize x the output size in
+        // either direction. Short words used to make canvases far taller than that
+        // ("hi" at 1600x800: 3200x5468, 17.5 Mpx), which were slow to draw, upload
+        // and sample. Scale everything down so neither side exceeds that limit.
+        let resize = config.canvasResize;
+        const limit = Math.min(
+            (_hydra.width * resize) / width,
+            (_hydra.height * resize) / height
+        );
+        if (limit < resize) resize = limit;
+
+        fontSize *= resize;
+        width *= resize;
+        height *= resize;
+        textWidth *= resize;
+        padding *= resize;
+        config.lineWidth *= resize;
+
+        // Setting width/height reallocates (and clears) the canvas: only when needed.
+        width = Math.max(1, Math.round(width));
+        height = Math.max(1, Math.round(height));
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
 
         // Clear and setup context
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -149,7 +167,7 @@ _hydraScope.srcRelMask = function (tex) {
     //   - an array of strings: shows one element per beat, stepping exactly like
     //     Hydra's number arrays (respects .fast() and .offset(), global bpm and speed)
     //   - a function returning a string, checked every frame
-    // Arrays and functions only redraw the canvas when the text actually changes.
+    // Each distinct string is rendered once and cached (see below).
     // ---------------------------------------------------------------------
 
     const isDynamic = (str) => Array.isArray(str) || typeof str === "function";
@@ -178,68 +196,148 @@ _hydraScope.srcRelMask = function (tex) {
         });
     }
 
-    // Renders `s` into the state's canvas and uploads it to the source's texture.
-    function drawInto(state, s) {
+    // hydra@home: every distinct string gets its own canvas and texture, kept in
+    // a per-source cache. Switching words (array steps, a function's new value)
+    // just points the source at another cached texture: no drawing, no upload,
+    // no reallocation during playback. setText() renders every element of an
+    // array up front, so the first pass through the array doesn't stutter either.
+    // Before this, each switch redrew and re-uploaded one shared canvas, and
+    // reallocated it whenever the size changed ("hi" and "bye" differ): 65-140 ms
+    // per switch at 1600x800.
+    const MAX_ENTRIES = 16;           // per source
+    const MAX_PIXELS = 48e6;          // per source, ~190 MB of RGBA
+    const UNUSED_MS = 30000;          // textures of sources not drawn for this long are freed
+    const liveStates = new Set();
+
+    function destroyEntry(entry) {
+        try { entry.tex.destroy(); } catch (e) {}
+    }
+
+    function clearCache(state) {
+        state.cache.forEach(destroyEntry);
+        state.cache.clear();
+        state.pixels = 0;
+        state.current = undefined;
+        state.drawn = undefined;
+    }
+
+    // Returns the cache entry for `s`, rendering it if needed.
+    function entryFor(state, s) {
         if (s === "") s = " "; // an empty string would give an infinite font size
-        const interpolation = renderText(
-            state.ctx, state.canvas, s, state.config, state.fill, state.stroke, state.fillAfter
-        );
-        const source = state.source;
-        if (!state.initialized) {
-            source.init({ src: state.canvas }, { min: interpolation, mag: interpolation });
-            source.dynamic = true;
-            state.initialized = true;
-        } else if (
-            source.tex.width !== state.canvas.width ||
-            source.tex.height !== state.canvas.height
-        ) {
-            // canvas size changed (e.g. different number of lines): reallocate the texture
-            source.tex({ data: state.canvas, min: interpolation, mag: interpolation });
-        } else {
-            source.tex.subimage(state.canvas);
+        let entry = state.cache.get(s);
+        if (entry) {
+            // Map keeps insertion order: re-insert so the oldest is least recently used
+            state.cache.delete(s);
+            state.cache.set(s, entry);
+            return entry;
         }
+        const canvas = document.createElement("canvas");
+        const interpolation = renderText(
+            canvas.getContext("2d"), canvas, s, state.config, state.fill, state.stroke, state.fillAfter
+        );
+        entry = {
+            canvas,
+            tex: _hydra.regl.texture({ data: canvas, min: interpolation, mag: interpolation }),
+            pixels: canvas.width * canvas.height,
+        };
+        state.cache.set(s, entry);
+        state.pixels += entry.pixels;
+        state.size = _hydra.width + "x" + _hydra.height;
+        // Evict least recently used entries (never the one being shown)
+        for (const [key, old] of state.cache) {
+            if (state.cache.size <= MAX_ENTRIES && state.pixels <= MAX_PIXELS) break;
+            if (old === entry || old === state.current) continue;
+            state.cache.delete(key);
+            state.pixels -= old.pixels;
+            destroyEntry(old);
+        }
+        return entry;
+    }
+
+    function show(state, s) {
+        const entry = entryFor(state, s);
+        state.current = entry;
         state.drawn = s;
+        state.source.src = entry.canvas; // srcRelMask() reads the aspect ratio from src
+        state.source.tex = entry.tex;
+        state.source.dynamic = false;
+    }
+
+    function wantedString(state) {
+        if (!isDynamic(state.str)) return String(state.str);
+        try {
+            return currentString(state.str);
+        } catch (e) {
+            console.warn("[hydra-text] text function threw:", e);
+            return state.drawn === undefined ? "" : state.drawn;
+        }
+    }
+
+    // Clears the cache, pre-renders an array's distinct elements (as many as the
+    // cache holds) and shows the current string.
+    function rebuild(state) {
+        clearCache(state);
+        if (Array.isArray(state.str)) {
+            [...new Set(state.str.map((v) => String(v)))]
+                .slice(0, MAX_ENTRIES)
+                .forEach((v) => entryFor(state, v));
+        }
+        show(state, wantedString(state));
+        state.lastUsed = performance.now();
+        liveStates.add(state);
     }
 
     function setText(state, str, config) {
-        if (str == null) str = "";
-        state.str = str;
+        state.str = str == null ? "" : str;
         state.config = config;
-        state.drawn = undefined;
-        drawInto(state, isDynamic(str) ? currentString(str) : String(str));
+        rebuild(state);
     }
 
     // Per-source state. Hydra calls getTexture() on a source every frame it is
     // drawn, so that's where an array/function is checked for a new word.
     function makeState(source) {
-        const canvas = document.createElement("canvas");
         const state = {
             source,
-            canvas,
-            ctx: canvas.getContext("2d"),
             fill: true,
             stroke: false,
             fillAfter: false,
-            initialized: false,
             str: "",
             config: undefined,
+            cache: new Map(),
+            pixels: 0,
+            current: undefined,
             drawn: undefined,
+            size: "",
+            lastUsed: 0,
         };
         const baseGetTexture = source.getTexture.bind(source);
         source.getTexture = function () {
-            if (isDynamic(state.str)) {
-                let s = state.drawn;
-                try {
-                    s = currentString(state.str);
-                } catch (e) {
-                    console.warn("[hydra-text] text function threw:", e);
-                }
-                if (s !== state.drawn) drawInto(state, s);
+            state.lastUsed = performance.now();
+            if (!liveStates.has(state) || state.size !== _hydra.width + "x" + _hydra.height) {
+                // textures were freed while unused, or the output size changed
+                // (window, display window, recording): render again
+                rebuild(state);
+            } else if (isDynamic(state.str)) {
+                const s = wantedString(state);
+                if (s !== state.drawn) show(state, s);
             }
             return baseGetTexture();
         };
         return state;
     }
+
+    // Free the textures of text sources that haven't been drawn for a while
+    // (old patches). They're rendered again if drawn later.
+    setInterval(() => {
+        const now = performance.now();
+        liveStates.forEach((state) => {
+            if (now - state.lastUsed < UNUSED_MS) return;
+            liveStates.delete(state);
+            // source.src keeps the current canvas so srcRelMask's aspect stays right;
+            // the freed texture is replaced on the next getTexture()
+            clearCache(state);
+        });
+    }, 10000);
 
     // createText factory function - returns a Source with text rendering methods
     _hydraScope.createText = function () {
