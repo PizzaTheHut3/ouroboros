@@ -602,6 +602,27 @@ Update that README too when a change affects how Ouroboros is used.
   `modulate(noise(,0),)`, `cube(,1,.3,.4)` = `cube(o0,…)`, per-copy `instance(3,3,(i,j)=>rotate(,i))`,
   `stack(3,(i)=>shape(3+i,,.01))`. All 171 shuffle sketches unchanged by the rewrite; ran them all with no new errors.
 
+### 19. Autocomplete, off by default (`src/lib/autocomplete.js`, `public/css/autocomplete.css`, 2026-12-11)
+- Settings panel, editor page: switch **autocomplete: suggest Hydra names while typing** (`autocomplete` in
+  `hydraHome.editorSettings`, default `false`; `normalizeSettings` keeps only `true`). `Settings.change()` and
+  `load()` call `setAutocomplete(window.cm, on)`; settings files and "reset everything" go through the same path.
+- Uses CodeMirror 5's show-hint addon (already imported by `editor.js`). While on, the list opens on `inputRead`
+  after 2 letters of a name, or right after a `.`; **Ctrl+Space** opens it by hand (passes through when off).
+  Up/Down, Enter or Tab insert, Esc closes. Nothing opens inside strings, comments or numbers (`0.5`).
+- Entries: top level = shader sources + hydra-text + outputs/globals/helpers; after `.` = non-src shader functions +
+  `out`, `iterate`, `fromText`, `instance`. Context after the dot: `]` array methods, `s0.` init*, `a.` audio,
+  `Math.`, `hydraWrap.`, `oS.`, `mouse.`, `o0.` nothing. Shader names and inputs are read live from
+  `glslTransforms` (so extensions/setFunction count), `_` helpers skipped. Ranking: exact-case prefix, any-case
+  prefix, then contains (`rot` → `rotate`, `modulateRotate`).
+- Each row shows the name in its highlighting colour and the signature like the reference panel
+  (`osc(frequency = 60, ...)`; combine types show `texture` for Hydra's leading vec4 input). A box under the list
+  shows the `BLURBS` text of the highlighted entry.
+- Functions insert `name()` with the cursor inside (just the name if `(` follows). A bookmark (`insertLeft`) marks
+  the added `)`; typing `)` there replaces it (`change.update` in `beforeChange`), so `osc(10)` doesn't end in `))`.
+- Verified (headless Chromium): default off, no list while off (typing or Ctrl+Space); on via the switch, saved,
+  still on after reload; `os` → osc first, Enter → `osc()`; `10).rot` + Tab → `osc(10).rotate()`; `[1,2].` → array
+  methods; no list in `// osc`, `0.5`; Ctrl+Enter still evaluates with the list open.
+
 ## Known issues (found, not fixed: waiting on the user)
 - **hydra-wrap: calling `hydraWrap.setWrap/setMirror/setNoWrap/setCustom/setVoid` more than once breaks
   `modulateScrollX/Y`** until reload. `generateFunctionListFromWrapper` copies definitions with `Object.assign({}, _f)`,

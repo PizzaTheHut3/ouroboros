@@ -1,7 +1,8 @@
 // hydra@home: settings panel. Opened from the toolbar (gear icon) via
 // 'ui: toggle settings'. Pages:
 //   editor     syntax highlighting on/off and colours, code font and size,
-//              wrapping halfway (src/lib/editor-settings.js)
+//              wrapping halfway, autocomplete (src/lib/editor-settings.js,
+//              src/lib/autocomplete.js)
 //   cursor     text cursor shape/colour/invert/outline/blink/line highlight
 //              (src/lib/cursor-style.js, public/css/cursor.css) and the mouse pointer
 //   slideshow  src/stores/slideshow-store.js, src/lib/slideshow-settings.js
@@ -19,6 +20,7 @@ import {
 } from '../lib/editor-settings.js'
 import { buildSettingsFile, saveSettingsFile, readSettingsFile } from '../lib/settings-file.js'
 import { applyCursorToEditor } from '../lib/cursor-style.js'
+import { setAutocomplete } from '../lib/autocomplete.js'
 import { SLIDESHOW_LIMITS, SLIDESHOW_DEFAULTS, formatSeconds } from '../lib/slideshow-settings.js'
 import { TOOLBAR_BUTTONS } from '../stores/toolbar-store.js'
 
@@ -49,8 +51,10 @@ export default class Settings extends Component {
     this.sync(this.state)
     // cursor shape/blink/line highlight need the editor, which may load just after this
     const applyCursor = (tries = 0) => {
-      if (window.cm) applyCursorToEditor(window.cm, this.settings.cursor)
-      else if (tries < 50) setTimeout(() => applyCursor(tries + 1), 100)
+      if (window.cm) {
+        applyCursorToEditor(window.cm, this.settings.cursor)
+        setAutocomplete(window.cm, this.settings.autocomplete)
+      } else if (tries < 50) setTimeout(() => applyCursor(tries + 1), 100)
     }
     applyCursor()
   }
@@ -87,6 +91,7 @@ export default class Settings extends Component {
     saveSettings(this.settings)
     applySettings(this.settings)
     window.dispatchEvent(new CustomEvent('hydrahome-settings', { detail: this.settings }))
+    setAutocomplete(window.cm, this.settings.autocomplete)
     // CodeMirror measures characters; re-measure after a font change
     if (fontChanged && window.cm) {
       clearTimeout(this.refreshTimer)
@@ -269,6 +274,15 @@ export default class Settings extends Component {
     // fontChanged: CodeMirror has to re-measure after its width changes
     this.wrapSwitch.addEventListener('click', () => this.change((s) => { s.wrapHalf = !s.wrapHalf }, { fontChanged: true }))
     body.appendChild(this.wrapSwitch)
+
+    // -- autocomplete (src/lib/autocomplete.js)
+    this.acSwitch = el('button', 'set-switch-row set-switch-block')
+    this.acSwitch.type = 'button'
+    this.acSwitch.setAttribute('role', 'switch')
+    this.acSwitch.appendChild(el('span', 'set-switch'))
+    this.acSwitch.appendChild(el('span', '', 'autocomplete: suggest Hydra names while typing'))
+    this.acSwitch.addEventListener('click', () => this.change((s) => { s.autocomplete = !s.autocomplete }))
+    body.appendChild(this.acSwitch)
 
     // -- reset
     const reset = el('button', 'set-button', 'reset everything')
@@ -520,6 +534,8 @@ export default class Settings extends Component {
     this.sizeValue.textContent = s.fontSize + 'px'
     this.wrapSwitch.classList.toggle('on', s.wrapHalf)
     this.wrapSwitch.setAttribute('aria-checked', String(s.wrapHalf))
+    this.acSwitch.classList.toggle('on', s.autocomplete)
+    this.acSwitch.setAttribute('aria-checked', String(s.autocomplete))
     this.refreshCursor()
     this.refreshMouse()
   }
