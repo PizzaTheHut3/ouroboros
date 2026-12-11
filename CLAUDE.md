@@ -281,6 +281,10 @@ Update that README too when a change affects how Ouroboros is used.
   `discordMessage` ids and a generic `source` (the user's choice, 2026-12-07). The local files keep them, and both
   paths are marked `git update-index --skip-worktree` so a `git add` won't upload the Discord details. To commit a
   real change to the list, write a cleaned copy (drop `discordMessage`, keep `source` generic) the same way, or ask.
+- 2026-12-11: the "work it / harder" text sketch (index 20) had `tex = textures[index]`; `textures` doesn't exist,
+  so it stopped with a ReferenceError before `update` was set and the words never changed. Now
+  `tex = text(words[index]).modulate(noise(2, .1), .1)` + `tex.out(o3)`, so the first word shows at once and `update`
+  steps through the list each beat. Only `link` changed (re-encoded as `btoa(encodeURIComponent(code))`).
 - 2026-12-04: 15 of the original 186 were removed at the user's request and moved to `public/my-sketches-removed.json`
   (each with `originalIndex` and `reason`): 5 too big to load, 3 never finished loading, 4 over 5 s to load, 3 using
   GIFs or images from other sites. Audit details: `hydra@home/sketch-audit.md`. Shuffle only reads `my-sketches.json`.
