@@ -103,11 +103,13 @@ body.reference-open #settings-panel {
   border-bottom: 1px solid #333;
 }
 
+/* Local change: five tabs (media added); they shrink and share the width so none falls off the edge */
 .set-tab {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   height: auto;
   margin: 0;
-  padding: 8px 6px;
+  padding: 8px 2px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -118,7 +120,8 @@ body.reference-open #settings-panel {
   font-weight: 700;
   line-height: 1.4;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   cursor: pointer;
 }
 

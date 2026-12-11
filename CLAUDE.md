@@ -652,6 +652,8 @@ Update that README too when a change affects how Ouroboros is used.
   is instant), dropped sooner past 512 MB total. Video elements are per source and freed on release.
 - `window.hydraHomeMedia` is the folder object (`status`, `pick`, `reconnect`, `rescan`, `forget`, `find`).
 - The folder isn't part of the save/load settings file (a folder handle can't go in JSON).
+- Five settings tabs now: `.set-tab` shrinks (`flex: 1 1 auto`, `min-width: 0`, padding 2 px, letter-spacing 0.04em,
+  `nowrap`) so MEDIA doesn't fall off the panel's right edge (it did at 340 px). Checked with and without Chivo loaded.
 - Verified (headless Chromium, folder stubbed with an OPFS directory): still = exact colour; a 3-frame GIF at 0.5 s a
   frame shows frame 0/1/2/0 at 0.1/0.6/1.1/1.6 s with time set by hand; re-run kept the same decoded entry;
   webm video by name and from a subfolder; `initImage` on a video; unknown name falls back with the log note;
