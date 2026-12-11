@@ -192,7 +192,8 @@ export default class HydraCanvas extends Component {
       'hydra-iterate.js',   // hydra@home: iterate, fromText, stack, when, every, seed/rand/pick
       'hydra-instance.js',  // hydra@home: instance (grid instancing in one pass)
       'hydra-srcarray.js',  // hydra@home: src([o0, o1, ...], mode, ease) switching on the beat; after hydra-wrap
-      'hydra-3d.js'         // hydra@home: cube, sphere, plane, cylinder, torus wrapping an output
+      'hydra-3d.js',        // hydra@home: cube, sphere, plane, cylinder, torus wrapping an output
+      'hydra-apply.js'      // Ouroboros: applyShift(mask, ...) etc., masked color functions; last, so every color function gets one
     ]
     files.forEach((file) => {
       try {

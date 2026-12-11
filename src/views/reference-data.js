@@ -15,7 +15,7 @@ export const TYPE_SECTIONS = [
   { type: 'coord', title: 'Geometry', about: 'Move, warp or repeat the coordinates of the image before it is drawn.' },
   { type: 'color', title: 'Color', about: 'Change the colors of the image.' },
   { type: 'combine', title: 'Blend', about: 'Combine the image with another source, mixing their colors.' },
-  { type: 'combineCoord', title: 'Modulate', about: 'Use another source to distort the coordinates of the image.' }
+  { type: 'combineCoord', title: 'Modulate', about: 'Use another source to distort the coordinates of the image. The apply functions (applyShift, applyHue, ...) use its brightness to choose where, and how strongly, a color function changes the image.' }
 ]
 
 export const GENERIC_BLURB = {
