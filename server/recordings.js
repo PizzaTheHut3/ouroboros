@@ -96,12 +96,26 @@ const firstFreeze = async (file, start, length) => {
   return end - prev > 0.5 ? prev - start : null
 }
 
+// Local fix: only Ouroboros's own page may use these endpoints. Without this, any website
+// open in the browser could post to localhost:5173 and open Explorer windows, fill the disk
+// with uploads, or send recordings (their names are just timestamps) to the Recycle Bin.
+// Browsers send Sec-Fetch-Site and, for POSTs, Origin, so a cross-site request is
+// recognisable; requests without either (curl, old browsers) are let through.
+const fromOwnPage = (req) => {
+  const site = req.headers['sec-fetch-site']
+  if (site && site !== 'same-origin' && site !== 'none') return false
+  const origin = req.headers.origin
+  if (!origin) return true
+  try { return new URL(origin).host === req.headers.host } catch (e) { return false }
+}
+
 export default function recordingsPlugin () {
   return {
     name: 'hydra-home-recordings',
     configureServer (server) {
       server.middlewares.use('/__hydra/recordings', async (req, res) => {
         try {
+          if (!fromOwnPage(req)) return send(res, 403, { error: 'only the Ouroboros page can use this' })
           const route = req.url.split('?')[0]
 
           if (route === '/file' && req.method === 'GET') {

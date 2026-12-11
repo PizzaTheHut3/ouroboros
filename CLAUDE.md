@@ -41,6 +41,10 @@ Update that README too when a change affects how Ouroboros is used.
   is copied to a temporary framebuffer, Hydra is resized, then the copy is drawn back scaled. Extra buffers from
   hydra-outputs' `setBufferCount()` are resized here too (Hydra doesn't know about them).
 - In display mode (change 10) the size comes from the display window instead of the container.
+- **Leak fix (2026-12-11):** the temporary copies' textures are destroyed too. regl's `framebuffer.destroy()` only
+  drops its reference to the colour texture, so each resize used to leak 32 full-size textures (16 outputs × 2
+  buffers; ~265 MB of GPU memory at 1080×1920). Measured with `regl.stats.textureCount`: 6 resizes went 40 → 232
+  before, 40 → 40 after. Recording (two resizes), the reference panel and window resizes all hit it.
 
 ### 3. Sixteen outputs and grid views (`src/views/Hydra.js`)
 - `new Hydra({ ..., numOutputs: 16 })` gives `o0`–`o15`.
@@ -403,6 +407,11 @@ Update that README too when a change affects how Ouroboros is used.
   The POST carries `?start=<s after recorder start when the countdown ended>&length=<s>`; the server cuts that with
   ffmpeg and **re-encodes**: libx264 veryfast, High, yuv420p, CRF 17 (max 20 Mbps), CFR 60 fps, AAC 256k, +faststart
   (~15 s for 30 s; ~75 MB). x264 was faster than h264_amf here (13 s vs 17.6 s for 26 s).
+- **Only the page itself may call it** (2026-12-11): requests whose `Sec-Fetch-Site` is cross-site, or whose `Origin`
+  host isn't the server's, get 403. Before, any open website could POST there (open Explorer windows, upload
+  500 MB files, recycle recordings by guessing their timestamp names). `vite.config.js` also sets
+  `server.cors: false`: Vite 4 answered every origin with `Access-Control-Allow-Origin: *`, which let other
+  websites read files through the dev server (with the `?import&raw??` bypass, even files outside the project).
 - **Server** (`server/recordings.js`, Vite plugin in `vite.config.js`; editing it restarts the dev server): saves to
   `%USERPROFILE%\Videos\Hydra\hydra-YYYY-MM-DD_HH-MM-SS.mp4`; ffmpeg from PATH or the WinGet Gyan.FFmpeg folder.
   `firstFreeze()` scans Chrome's raw video packet times inside the cut and warns where the picture first stops for
@@ -661,6 +670,11 @@ Update that README too when a change affects how Ouroboros is used.
   (280 MB) took the streaming path and showed frames 0, 5 and 69 with the exact colours.
 
 ## Known issues (found, not fixed: waiting on the user)
+- **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly
+  `server.fs.deny` bypasses (reading files outside the project) and launch-editor command injection on Windows.
+  `server.cors: false` (change 11) blocks other websites from reading the answers; the real fix is a current Vite
+  (6.4.4 or later), which needs a test of the recordings plugin and `optimizeDeps` settings. `npm run dev` uses
+  `--host`, which also exposes all of this to the local network; the desktop launcher doesn't.
 - **hydra-wrap: calling `hydraWrap.setWrap/setMirror/setNoWrap/setCustom/setVoid` more than once breaks
   `modulateScrollX/Y`** until reload. `generateFunctionListFromWrapper` copies definitions with `Object.assign({}, _f)`,
   which shares the `inputs` array, and hydra-synth's `setFunction` unshifts a `color` input into it for
