@@ -94,7 +94,7 @@ function signature (t) {
   })
   if (t.type === 'combine' || t.type === 'combineCoord') {
     // the texture input: Hydra's setFunction puts a vec4 'color' first for these
-    if (t.inputs[0] && t.inputs[0].type === 'vec4') args[0] = 'texture'
+    if (t.inputs[0] && t.inputs[0].type === 'vec4') args[0] = t.applyOf ? 'mask' : 'texture'
     else args.unshift('texture')
   }
   return `(${args.join(', ')})`
@@ -106,9 +106,9 @@ function shaderItems () {
   const methods = []
   Object.values(t).forEach((f) => {
     if (!f.name || f.name.startsWith('_')) return // hydra@home internal helpers
-    const kind = TYPE_CLASS[f.type]
+    const kind = TYPE_CLASS[f.refType || f.type] // refType: hydra-apply's applyX count as modulate
     if (!kind) return
-    const item = fn(f.name, kind, signature(f), BLURBS[f.name] || GENERIC_BLURB[f.type])
+    const item = fn(f.name, kind, signature(f), BLURBS[f.name] || f.blurb || GENERIC_BLURB[f.type])
     ;(f.type === 'src' ? sources : methods).push(item)
   })
   return { sources, methods }
