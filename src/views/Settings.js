@@ -375,7 +375,7 @@ export default class Settings extends Component {
 
     // ratings of the sketches, to show how many are in the range
     this.ssRatings = null
-    fetch('/my-sketches.json', { cache: 'no-store' })
+    fetch('my-sketches.json', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => { this.ssRatings = (d.sketches || []).map((s) => s.chaos); this.refreshSlideshow() })
       .catch(() => {})

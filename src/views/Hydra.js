@@ -197,7 +197,7 @@ export default class HydraCanvas extends Component {
     files.forEach((file) => {
       try {
         const req = new XMLHttpRequest()
-        req.open('GET', `/extensions/${file}`, false) // synchronous on purpose
+        req.open('GET', `extensions/${file}`, false) // synchronous on purpose
         req.send()
         if (req.status !== 200) throw new Error(`HTTP ${req.status}`)
         // indirect eval runs the file in global scope, like a <script> tag
