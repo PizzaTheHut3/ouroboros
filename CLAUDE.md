@@ -627,6 +627,37 @@ Update that README too when a change affects how Ouroboros is used.
   still on after reload; `os` → osc first, Enter → `osc()`; `10).rot` + Tab → `osc(10).rotate()`; `[1,2].` → array
   methods; no list in `// osc`, `0.5`; Ctrl+Enter still evaluates with the list open.
 
+### 20. Media folder: `s0.initImage("name")` / `s0.initVideo("name")` (`src/lib/media-folder.js`, 2026-12-11)
+- Settings panel page **media**: choose a folder of images, GIFs and videos (`showDirectoryPicker`, read only).
+  The handle is kept in IndexedDB (`ouroboros-media` / `handles` / `folder`), so it's remembered; Chrome may need
+  the OK again after a restart: the page shows **reconnect**, and a Ctrl+Enter run that uses a name asks by itself
+  (`requestPermission` is called before any `await`, inside the key press). Without the API (not Chrome/Edge) it
+  falls back to `<input webkitdirectory>`, not remembered. Rescan / forget buttons; a filterable file list where a
+  click copies `s0.initImage("cat")`. Subfolders up to 5 deep, max 5000 files, hidden names skipped.
+- **Names:** full relative path, file name, or either without the extension, case-insensitive. A miss rescans the
+  folder once (new files are found). The list shows the shortest name that is unique. Strings that look like URLs
+  (`https:`, `data:`, `blob:`, `/`, `./`) and names not in the folder go to stock Hydra unchanged (a miss also
+  writes a note in the log line). The file decides the kind: `initImage` on a video plays it and vice versa.
+- **Patched on `HydraSource.prototype`** (`installMediaSources`, called after the extensions in `Hydra.js`):
+  `initImage`, `initVideo`, `clear` (also used by `hush()`), `tick`. A per-source token makes the latest call win.
+  Same file + size + mtime + params already on that source = **no reload** (re-running keeps a video/GIF playing).
+- **Speed:** stills upload once. Animated GIF / WebP / PNG / AVIF are decoded up front with WebCodecs
+  `ImageDecoder` (frames come out composited), each frame its own regl texture; `tick` only swaps `source.tex`
+  by **Hydra time** (`synth.time`, so `speed` applies; delays under 11 ms play at 100 ms like browsers). The first
+  frame shows while the rest decode. Over 256 MB of frames (`PRELOAD_LIMIT_BYTES`) it plays from the decoder
+  instead, one upload per frame change, with a log note. Videos (blob URL, muted, looped) upload only when
+  `requestVideoFrameCallback` reports a new frame (stock uploads every tick); if those callbacks stop (window
+  hidden while the display window drives frames) it falls back to "currentTime moved".
+- Decoded stills/animations are shared between sources and kept 30 s after the last source lets go (hush + re-run
+  is instant), dropped sooner past 512 MB total. Video elements are per source and freed on release.
+- `window.hydraHomeMedia` is the folder object (`status`, `pick`, `reconnect`, `rescan`, `forget`, `find`).
+- The folder isn't part of the save/load settings file (a folder handle can't go in JSON).
+- Verified (headless Chromium, folder stubbed with an OPFS directory): still = exact colour; a 3-frame GIF at 0.5 s a
+  frame shows frame 0/1/2/0 at 0.1/0.6/1.1/1.6 s with time set by hand; re-run kept the same decoded entry;
+  webm video by name and from a subfolder; `initImage` on a video; unknown name falls back with the log note;
+  `hush()` releases all four; reload restores the folder (permission granted, 3 files); a 1000×1000 70-frame GIF
+  (280 MB) took the streaming path and showed frames 0, 5 and 69 with the exact colours.
+
 ## Known issues (found, not fixed: waiting on the user)
 - **hydra-wrap: calling `hydraWrap.setWrap/setMirror/setNoWrap/setCustom/setVoid` more than once breaks
   `modulateScrollX/Y`** until reload. `generateFunctionListFromWrapper` copies definitions with `Object.assign({}, _f)`,

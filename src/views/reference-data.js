@@ -312,8 +312,8 @@ export const EXTRA_SECTIONS = [
     about: 'Bring outside media into s0–s3, then draw it with src(s0).',
     entries: [
       { name: '.initCam', signature: 's0.initCam(index)', blurb: 'Webcam input.', inputs: [['index', 'which camera, default 0']] },
-      { name: '.initImage', signature: 's0.initImage(url)', blurb: 'An image from a URL.', inputs: [['url', 'image address']] },
-      { name: '.initVideo', signature: 's0.initVideo(url)', blurb: 'A video from a URL.', inputs: [['url', 'video address']] },
+      { name: '.initImage', signature: 's0.initImage(url)', blurb: 'An image from a URL, or a file from your media folder by name (settings > media). GIFs and animated WebP play.', inputs: [['url', 'image address, or a file name like "cat"']] },
+      { name: '.initVideo', signature: 's0.initVideo(url)', blurb: 'A video from a URL, or a file from your media folder by name (settings > media).', inputs: [['url', 'video address, or a file name like "clip"']] },
       { name: '.initScreen', signature: 's0.initScreen()', blurb: 'Captures a screen or window.', inputs: [] },
       { name: '.init', signature: 's0.init({ src: element })', blurb: 'Any canvas, image or video element.', inputs: [['src', 'an HTML canvas, image or video']] },
       { name: '.clear', signature: 's0.clear()', blurb: 'Stops the source and frees it.', inputs: [] }

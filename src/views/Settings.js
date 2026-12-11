@@ -7,6 +7,7 @@
 //              (src/lib/cursor-style.js, public/css/cursor.css) and the mouse pointer
 //   slideshow  src/stores/slideshow-store.js, src/lib/slideshow-settings.js
 //   toolbar    which toolbar buttons show (src/stores/toolbar-store.js)
+//   media      the media folder for s0.initImage("name") / initVideo (src/lib/media-folder.js)
 // The footer saves all of these to a file and loads them back (src/lib/settings-file.js).
 // Settings are saved per browser and apply to the editor, its bottom line and the
 // display window's code overlay. See CLAUDE.md changes 12, 14 and 15.
@@ -23,6 +24,7 @@ import { applyCursorToEditor } from '../lib/cursor-style.js'
 import { setAutocomplete } from '../lib/autocomplete.js'
 import { SLIDESHOW_LIMITS, SLIDESHOW_DEFAULTS, formatSeconds } from '../lib/slideshow-settings.js'
 import { TOOLBAR_BUTTONS } from '../stores/toolbar-store.js'
+import { mediaFolder } from '../lib/media-folder.js'
 
 const TAB_KEY = 'hydraHome.settingsTab'
 
@@ -137,7 +139,9 @@ export default class Settings extends Component {
     p.appendChild(toolbarBody)
     const cursorBody = el('div', 'set-body')
     p.appendChild(cursorBody)
-    this.pages = { editor: body, cursor: cursorBody, slideshow: slideBody, toolbar: toolbarBody }
+    const mediaBody = el('div', 'set-body')
+    p.appendChild(mediaBody)
+    this.pages = { editor: body, cursor: cursorBody, slideshow: slideBody, toolbar: toolbarBody, media: mediaBody }
     this.tabButtons = {}
     Object.keys(this.pages).forEach((name) => {
       const b = el('button', 'set-tab', name)
@@ -150,6 +154,7 @@ export default class Settings extends Component {
     this.buildSlideshowPage(slideBody)
     this.buildToolbarPage(toolbarBody)
     this.buildCursorPage(cursorBody)
+    this.buildMediaPage(mediaBody)
     this.buildFileFooter(p)
     let tab = 'editor'
     try { tab = localStorage.getItem(TAB_KEY) || 'editor' } catch (e) {}
@@ -457,6 +462,108 @@ export default class Settings extends Component {
       count = `: ${n} of ${this.ssRatings.length} sketches`
     }
     this.ssChaosValue.textContent = range + count
+  }
+
+  // ---- media page --------------------------------------------------------
+  // The folder of images, GIFs and videos that s0.initImage("name") / s0.initVideo("name") read.
+
+  buildMediaPage (body) {
+    body.appendChild(el('h2', 'set-heading', 'media folder'))
+    const note = el('p', 'set-note')
+    note.innerHTML = 'Choose a folder of images, GIFs and videos, then use them by file name (the extension is optional):' +
+      '<br><code>s0.initImage("cat")</code> <code>s0.initVideo("clip")</code> <code>src(s0).out()</code>' +
+      '<br>GIFs and animated WebP play. Subfolders work too (<code>"loops/rain"</code>). Click a file to copy its line.'
+    body.appendChild(note)
+    this.mdStatus = el('p', 'set-note set-media-status')
+    body.appendChild(this.mdStatus)
+
+    const row = el('div', 'set-row set-media-buttons')
+    const button = (text, fn) => {
+      const b = el('button', 'set-button', text)
+      b.type = 'button'
+      b.addEventListener('click', async () => {
+        b.disabled = true
+        try { await fn() } catch (e) { this.mdError = String(e && e.message ? e.message : e) }
+        b.disabled = false
+        this.refreshMedia()
+      })
+      row.appendChild(b)
+      return b
+    }
+    this.mdPick = button('choose folder', () => { this.mdError = null; return mediaFolder.pick() })
+    this.mdReconnect = button('reconnect', () => mediaFolder.reconnect())
+    this.mdRescan = button('rescan', () => mediaFolder.rescan())
+    this.mdForget = button('forget', () => mediaFolder.forget())
+    body.appendChild(row)
+
+    this.mdFilter = el('input', 'set-text set-media-filter')
+    this.mdFilter.type = 'search'
+    this.mdFilter.placeholder = 'filter files'
+    this.mdFilter.addEventListener('input', () => this.refreshMedia())
+    body.appendChild(this.mdFilter)
+    this.mdList = el('div', 'set-media-list')
+    body.appendChild(this.mdList)
+
+    mediaFolder.onChange(() => this.refreshMedia())
+    mediaFolder.ready()
+    this.refreshMedia()
+  }
+
+  refreshMedia () {
+    if (!this.mdList) return
+    const st = mediaFolder.status
+    const has = !!st.folderName
+    let text
+    if (!has) {
+      text = st.supported
+        ? 'No folder chosen.'
+        : 'No folder chosen. This browser can\'t remember folders, so you\'ll pick it again after each reload (Chrome or Edge can).'
+    } else if (st.permission === 'prompt' || st.permission === 'denied') {
+      text = `"${st.folderName}": the browser needs your OK to read it again. Click reconnect (running a sketch that uses it also asks).`
+    } else if (st.scanning) {
+      text = `"${st.folderName}": reading…`
+    } else {
+      const n = { image: 0, gif: 0, video: 0 }
+      st.files.forEach((f) => { n[f.kind]++ })
+      const count = (k, one, many) => `${n[k]} ${n[k] === 1 ? one : many}`
+      const mb = st.memoryBytes / 1048576
+      text = `"${st.folderName}": ${count('image', 'image', 'images')}, ${count('gif', 'GIF', 'GIFs')}, ${count('video', 'video', 'videos')}` +
+        (st.permission === 'session' ? ' (until reload)' : '') +
+        (st.memoryBytes ? ` · loaded now: ${mb < 1 ? '<1' : Math.round(mb)} MB` : '')
+    }
+    const err = this.mdError || st.error
+    this.mdStatus.textContent = text + (err ? ' · ' + err : '')
+    this.mdStatus.classList.toggle('set-error', !!err)
+    this.mdPick.textContent = has ? 'change folder' : 'choose folder'
+    this.mdReconnect.hidden = !(has && (st.permission === 'prompt' || st.permission === 'denied'))
+    this.mdRescan.hidden = !has || !this.mdReconnect.hidden
+    this.mdForget.hidden = !has
+    this.mdFilter.hidden = st.files.length < 8
+
+    const q = this.mdFilter.value.trim().toLowerCase()
+    const files = st.files.filter((f) => !q || f.path.toLowerCase().includes(q))
+    const key = files.map((f) => f.path).join('\n')
+    if (key === this.mdListKey) return
+    this.mdListKey = key
+    this.mdList.textContent = ''
+    const shown = files.slice(0, 400)
+    shown.forEach((f) => {
+      const b = el('button', 'set-media-file')
+      b.type = 'button'
+      const line = `s0.${f.kind === 'video' ? 'initVideo' : 'initImage'}(${JSON.stringify(f.code)})`
+      b.title = line + '  (click to copy)'
+      b.appendChild(el('span', 'set-media-kind', f.kind === 'gif' ? 'gif' : f.kind === 'video' ? 'vid' : 'img'))
+      b.appendChild(el('span', 'set-media-path', f.path))
+      b.addEventListener('click', () => {
+        const done = () => {
+          b.classList.add('copied')
+          setTimeout(() => b.classList.remove('copied'), 900)
+        }
+        if (navigator.clipboard) navigator.clipboard.writeText(line).then(done, () => {})
+      })
+      this.mdList.appendChild(b)
+    })
+    if (files.length > shown.length) this.mdList.appendChild(el('p', 'set-note', `…and ${files.length - shown.length} more (use the filter)`))
   }
 
   // ---- toolbar page ------------------------------------------------------
