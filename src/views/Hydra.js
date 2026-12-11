@@ -381,12 +381,16 @@ export default class HydraCanvas extends Component {
     const saved = []
     try {
       hydra.o.forEach((output) => output.fbos.forEach((fbo) => {
-        const copy = regl.framebuffer({
-          color: regl.texture({ width: fbo.width, height: fbo.height, min: 'linear', mag: 'linear' }),
-          depthStencil: false
-        })
-        this.copyPicture({ src: fbo.color[0], dst: copy })
-        saved.push([fbo, copy])
+        const tex = regl.texture({ width: fbo.width, height: fbo.height, min: 'linear', mag: 'linear' })
+        const copy = regl.framebuffer({ color: tex, depthStencil: false })
+        try {
+          this.copyPicture({ src: fbo.color[0], dst: copy })
+        } catch (e) {
+          copy.destroy()
+          tex.destroy()
+          throw e
+        }
+        saved.push([fbo, copy, tex])
       }))
     } catch (e) {
       console.warn('could not keep the picture while resizing', e)
@@ -396,9 +400,13 @@ export default class HydraCanvas extends Component {
     hydra.o.forEach((output) => output.fbos.forEach((fbo) => {
       if (fbo.width !== w || fbo.height !== h) fbo.resize(w, h)
     }))
-    saved.forEach(([fbo, copy]) => {
-      try { this.copyPicture({ src: copy.color[0], dst: fbo }) } catch (e) {}
+    saved.forEach(([fbo, copy, tex]) => {
+      try { this.copyPicture({ src: tex, dst: fbo }) } catch (e) {}
       copy.destroy()
+      // Local fix: regl's framebuffer.destroy() only drops the framebuffer's reference to
+      // the texture; the texture itself must be destroyed too, or every resize leaked one
+      // full-size texture per output buffer (32 with 16 outputs)
+      tex.destroy()
     })
   }
 
