@@ -9,6 +9,7 @@ import { log } from './editor/log.js'
 import { showShaderProgress } from './ShaderLoading.js'
 import { setupDisplayWindow } from './../lib/display-window.js' // hydra@home: display mode
 import { setupRecorder } from './../lib/recorder.js' // hydra@home: record button
+import { installDefaultForUndefined } from './../lib/empty-args.js' // Local change: osc(, 1) keeps defaults
 // hydra@home: Shader Park, bundled locally (Apache-2.0, see lib/vendor/shader-park-core.NOTICE.txt)
 import { sculptToHydraRenderer as spSculptToHydraRenderer } from './../lib/vendor/shader-park-core.esm.js'
 
@@ -57,6 +58,8 @@ export default class HydraCanvas extends Component {
     }
 
     window.hydraSynth = this.hydra
+    // Local change: an undefined input (from an empty argument, osc(, 1)) uses the default
+    installDefaultForUndefined(this.hydra)
 
     // Local fix: the canvas size is read from window.innerWidth/innerHeight once at
     // page load. If the window is hidden or zero-sized at that moment, the canvas

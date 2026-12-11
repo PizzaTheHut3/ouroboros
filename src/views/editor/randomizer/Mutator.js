@@ -3,6 +3,7 @@ import {generate} from 'astring'
 import { defaultTraveler, attachComments, makeTraveler } from 'astravel'
 import UndoStack from './UndoStack.js'
 import repl from './../repl.js'
+import { fillEmptyArgs } from '../../../lib/empty-args.js' // Local change
 // const glslTransforms = require('hydra-synth/src/glsl/glsl-functions.js')()
 import glslTransforms from './glslTransforms.js'
 
@@ -66,7 +67,8 @@ export default class Mutator {
     while (needToRun && tryCounter-- >= 0) {
         // Parse to AST
         var comments = [];
-        let ast = Parser.parse(text, {
+        // Local change: acorn can't parse empty arguments (osc(, 1))
+        let ast = Parser.parse(fillEmptyArgs(text), {
             locations: true,
             onComment: comments}
         );

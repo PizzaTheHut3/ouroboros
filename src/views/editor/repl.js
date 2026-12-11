@@ -1,8 +1,11 @@
 import { log } from './log.js'
+import { fillEmptyArgs } from '../../lib/empty-args.js' // Local change: osc(, 1) keeps defaults
 
 export default {
   eval: (arg, callback) => {
     var self = this
+    // Local change: empty arguments (osc(, 1)) become undefined, which keeps the default
+    arg = fillEmptyArgs(arg)
 
     // wrap everything in an async function
   var jsString = `(async() => {

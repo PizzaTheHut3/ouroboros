@@ -582,6 +582,26 @@ Update that README too when a change affects how Ouroboros is used.
 - Verified: 72 messy lines → 293 formatted; cursor stayed inside `voro|noi(7`, at the same 200 px from the top of the
   view (scrollTop 812 → 4840 instead of 0); one Ctrl+Z restored the original.
 
+### 18. Empty arguments keep the default (`src/lib/empty-args.js`, 2026-12-11)
+- `osc(, 1)` means `osc(60, 1)`; `shape(4, , .1)` keeps the default radius; works for every function (stock,
+  extensions, `setFunction`), nested sources and chained steps. It was a JavaScript syntax error before.
+- **Rewrite before eval:** `fillEmptyArgs(code)` (called in `src/stores/repl-v2.js`, which runs all editor/shuffle/
+  slideshow/URL code, and in the old `src/views/editor/repl.js` and the mutator's acorn parse) turns each empty slot
+  inside parentheses (`,` right after `(` or after another `,`) into `undefined`. It only touches code that doesn't
+  parse (checked with `new Function`), so valid code is never changed; array holes `[1, , 2]` and a trailing comma
+  stay; strings, template literals, comments and regexes are skipped. The editor text and the `?code=` URL keep the
+  empty arguments (such links won't run on online Hydra).
+- **Engine:** stock Hydra passes `undefined` straight into the shader (`format-arguments.js` only checks
+  `userArgs.length > index`). `installDefaultForUndefined(hydra)` (right after `new Hydra` in `Hydra.js`) replaces
+  `generator.sourceClass` with a subclass whose `transforms` is a `TransformList` (Array subclass): its `push`
+  swaps any `undefined` input for that input's `default`. Generators read `this.sourceClass` on every call, Hydra's
+  chain methods use `this.transforms.push`, and `slice()` (hydra-iterate/instance `cloneSource`) keeps the subclass,
+  so everything is covered. Plain JS functions (render, iterate, stack, instance) already use default parameters.
+- The mutator (random change button) regenerates the code, so after it empty arguments show as `undefined`.
+- Verified (headless Chromium): 13 pairs pixel-identical, e.g. `osc(,.5)` = `osc(60,.5)`, `color(,,.2)`,
+  `modulate(noise(,0),)`, `cube(,1,.3,.4)` = `cube(o0,…)`, per-copy `instance(3,3,(i,j)=>rotate(,i))`,
+  `stack(3,(i)=>shape(3+i,,.01))`. All 171 shuffle sketches unchanged by the rewrite; ran them all with no new errors.
+
 ## Known issues (found, not fixed: waiting on the user)
 - **hydra-wrap: calling `hydraWrap.setWrap/setMirror/setNoWrap/setCustom/setVoid` more than once breaks
   `modulateScrollX/Y`** until reload. `generateFunctionListFromWrapper` copies definitions with `Object.assign({}, _f)`,
