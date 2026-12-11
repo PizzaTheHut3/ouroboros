@@ -688,6 +688,27 @@ Update that README too when a change affects how Ouroboros is used.
   black mask, 76 (= `shift(.1)`) with white, 64 with mid grey; a chain as mask; a user `setFunction` color function
   got `applyMyRed`; Modulate shows 33 entries.
 
+### 22. Hosted copy on GitHub Pages (`.github/workflows/pages.yml`, 2026-12-11)
+- Every push to `main` builds the app (`npx vite build`) and publishes it at **https://pizzathehut3.github.io/ouroboros/**,
+  so it can be used on a computer where nothing may be installed. The local dev server is unchanged.
+- Pages serves the site from the `/ouroboros/` subfolder, so the build had to work away from `/`:
+  - Runtime URLs are relative: `extensions/<file>` (`Hydra.js`), `my-sketches.json` (gallery, slideshow, settings),
+    `display.html` (`display-window.js`), and `css/...` in `public/display.html`. `vite.config.js` already had `base: ''`.
+  - choo only knew the routes `/` and `/dev` and threw "route '/ouroboros' did not match" before Hydra started;
+    `index.js` adds `app.route('*', mainView)`.
+  - `vite build` can't bundle the plain `<script src="/node_modules/hydra-synth/...">` tag (change 1) and left it
+    pointing at a folder the built site doesn't have, so the built page had no engine. The `engineForBuild()` plugin
+    in `vite.config.js` (build only) copies `hydra-synth.js` beside `index.html` and points the tag at it.
+- Recording (change 11) has no server there: `recorder.js` skips the POST when `!import.meta.env.DEV` and downloads
+  Chrome's file (untrimmed, countdown included, not re-encoded).
+- Works there as at home: everything in the editor, extensions, shuffle/slideshow (committed `my-sketches.json`,
+  without Discord details), settings (saved per browser), media folder (folders on that computer, Chrome/Edge).
+  Needs the internet: the site itself, plus what already did (fonts, unpkg Shader Park sketches).
+- The site is public, like the repo. Instagram code never goes to the repo, so never to the site either.
+- One-time setting (can't be done from a cloud session): repo Settings > Pages > Source = **GitHub Actions**.
+- Verified: built site served from a `/ouroboros/` subfolder in headless Chromium: Hydra, extensions (`cube`, `text`,
+  Shader Park bridge) load, `osc().out()` draws, shuffle runs a sketch and sets `?code=`.
+
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly
   `server.fs.deny` bypasses (reading files outside the project) and launch-editor command injection on Windows.

@@ -26,6 +26,8 @@ app.use(languageStore)
 app.use(extensionStore)
 app.route('/', mainView)
 app.route('/dev', mainView)
+// hydra@home: any other path too, so the app also runs from a subfolder (GitHub Pages: /ouroboros/)
+app.route('*', mainView)
 app.mount('body')
 
 

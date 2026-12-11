@@ -156,7 +156,7 @@ export default function slideshowStore (state, emitter) {
     const display = window.hydraHomeDisplay
     if (!display) return
     try {
-      const res = await fetch('/my-sketches.json', { cache: 'no-store' })
+      const res = await fetch('my-sketches.json', { cache: 'no-store' })
       const list = (await res.json()).sketches || []
       ss.total = list.length
       ratings = list.map((s) => s.chaos)

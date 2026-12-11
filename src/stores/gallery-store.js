@@ -79,7 +79,7 @@ export default function galleryStore(state, emitter) {
         if (wanted && mySketches && mySketches.length !== wanted.count) mySketches = null
         try {
           if (!mySketches) {
-            const res = await fetch('/my-sketches.json', { cache: 'no-store' })
+            const res = await fetch('my-sketches.json', { cache: 'no-store' })
             mySketches = (await res.json()).sketches || []
           }
         } catch (e) {

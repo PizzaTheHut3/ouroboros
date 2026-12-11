@@ -249,7 +249,7 @@ export function setupDisplayWindow ({ hydra, getCodeMirror, onChange = () => {} 
     const w = Math.round(screen.availWidth / 2)
     const h = Math.round(w * 9 / 16)
     // display.html calls attach() once it has loaded
-    const opened = window.open('/display.html', 'hydra-display', `popup,width=${w},height=${h}`)
+    const opened = window.open('display.html', 'hydra-display', `popup,width=${w},height=${h}`)
     if (!opened) console.warn('[ouroboros] the display window was blocked by the browser')
   }
 

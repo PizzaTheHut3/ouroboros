@@ -297,6 +297,8 @@ export function setupRecorder ({ display, onChange }) {
   // the server cuts the 30 s and re-encodes it into Videos\Ouroboros
   const save = async (blob, startSec, lengthSec, wasHidden, contextLost, fpsNote) => {
     try {
+      // hydra@home: the hosted copy (GitHub Pages) has no recordings server, so go straight to the download
+      if (!import.meta.env.DEV) throw new Error('no local server in the hosted version')
       const q = `start=${startSec.toFixed(3)}&length=${lengthSec.toFixed(3)}`
       const res = await fetch(`/__hydra/recordings?${q}`, { method: 'POST', body: blob, headers: { 'Content-Type': 'video/mp4' } })
       const info = await res.json()
@@ -314,7 +316,7 @@ export function setupRecorder ({ display, onChange }) {
       a.download = `ouroboros-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.mp4`
       a.href = url
       a.click()
-      set({ phase: 'done', previewUrl: url, result: { name: a.download, downloaded: true, fpsNote, warning: `couldn't save through the Hydra server (${e.message}), so it was downloaded instead, including the countdown` } })
+      set({ phase: 'done', previewUrl: url, result: { name: a.download, downloaded: true, fpsNote, warning: `couldn't save through the Ouroboros server (${e.message}), so it was downloaded instead, untrimmed (it includes the countdown)` } })
     }
   }
 
