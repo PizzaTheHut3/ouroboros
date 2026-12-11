@@ -65,7 +65,14 @@ Update that README too when a change affects how Ouroboros is used.
     - Arrays step like Hydra number arrays: `index = floor(time * (arr._speed||1) * bpm/60 + (arr._offset||0)) % length`.
       `.fast()`, `.offset()`, `bpm` and `speed` all apply.
     - The check happens in an overridden `source.getTexture()`, which Hydra calls each frame the source is drawn.
-      It redraws only when the string changes, and reallocates the texture if the canvas size changed.
+    - **Speed (2026-12-11):** each distinct string gets its own canvas + regl texture in a per-source LRU cache
+      (max 16 entries / 48 Mpx); `setText` pre-renders every distinct array element, so a switch only swaps
+      `source.tex`/`source.src` (0.2 ms; it was 65–140 ms at 1600×800 because one shared canvas was redrawn,
+      re-uploaded and reallocated whenever the size changed). The cache is rebuilt when the output size changes.
+      Sources not drawn for 30 s have their textures freed (10 s interval check) and re-render when drawn again.
+    - **Canvas size cap (all text):** `renderText` scales the canvas so neither side exceeds `canvasResize` × the
+      output size, since `srcRelMask` never shows more. Short words made huge canvases ("hi" at 1600×800 was
+      3200×5468 = 17.5 Mpx, now 936×1600). The look is unchanged (uniform scale, same aspect).
   - `lib-noise.js`, `lib-pattern.js`, `lib-cond.js` (Thomas Jourdan, metagrowing.org). Unchanged.
   - `lib-color.js` (Thomas Jourdan). Unchanged. Adds sepia, levels, monotone, grarose, grawave, graua, colcross,
     coldot, colboost, colreflect and hsvshift.
