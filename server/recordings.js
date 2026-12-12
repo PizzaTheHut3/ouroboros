@@ -1,7 +1,8 @@
 // hydra@home: saves recordings from the record button (src/lib/recorder.js).
 // A Vite plugin, so it runs inside the local Hydra server (localhost only).
 //
-//   POST /__hydra/recordings?start=&length=   body: the MP4 Chrome recorded
+//   POST /__hydra/recordings?start=&length=&width=&height=   body: the MP4 Chrome recorded
+//        (width/height only name the size in warnings; the video keeps the size it was recorded at)
 //        -> ffmpeg cuts `length` s from `start` (after the countdown) and re-encodes:
 //           H.264 High, steady 60 fps, AAC, +faststart, into Videos\Ouroboros\ouroboros-<date>.mp4
 //   GET  /__hydra/recordings/file?name=   the saved file (for the preview)
@@ -158,13 +159,17 @@ export default function recordingsPlugin () {
           const query = new URL(req.url, 'http://localhost').searchParams
           const num = (k, d) => { const v = Number(query.get(k)); return Number.isFinite(v) && v >= 0 ? v : d }
           const start = num('start', 0)
-          const length = Math.min(num('length', 30), 60)
+          // up to 180 s: the longest the record button offers (src/lib/recording-options.js)
+          const length = Math.min(num('length', 30), 180)
+          const w = Math.round(num('width', 0))
+          const h = Math.round(num('height', 0))
+          const sizeText = w > 0 && h > 0 && w <= 8192 && h <= 8192 ? `${w}x${h}` : 'this size'
 
           const ffmpeg = await findFfmpeg()
           let warning = null
           if (ffmpeg) {
             try {
-              // the 30 s after the countdown, re-encoded: H.264 High at a steady 60 fps
+              // the chosen length after the countdown, re-encoded: H.264 High at a steady 60 fps
               // (Chrome's file has a variable frame rate) and AAC sound
               await run(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-i', raw,
                 '-ss', start.toFixed(3), '-t', length.toFixed(3),
@@ -176,7 +181,7 @@ export default function recordingsPlugin () {
               try {
                 const at = await firstFreeze(raw, start, length)
                 if (at !== null) {
-                  warning = `the picture freezes at ${at.toFixed(1)} s. Either the recording window was covered or minimized, or the patch was too heavy for the GPU at 1080x1920`
+                  warning = `the picture freezes at ${at.toFixed(1)} s. Either the recording window was covered or minimized, or the patch was too heavy for the GPU at ${sizeText}`
                 }
               } catch (e) {}
               fs.unlinkSync(raw)

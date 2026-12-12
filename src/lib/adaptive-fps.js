@@ -1,5 +1,5 @@
 // hydra@home: picks the recording frame rate from how long each frame takes.
-// Used by src/lib/recorder.js. Heavy patches at 1080x1920 can take longer than
+// Used by src/lib/recorder.js. Heavy patches at 1080x1920 (or another recording size) can take longer than
 // a 60 fps frame (16.7 ms); then the recording used to skip frames and stall.
 // This drops to 30 or 20 fps while a patch is too heavy and comes back up when
 // there's room again, so the picture keeps moving instead of freezing.
@@ -69,7 +69,7 @@ export function createFrameRateController ({ onChange = () => {} } = {}) {
 
 // "recorded at 30 fps from 4.2 s to 12.0 s and 20 fps from 12.0 s to 30.0 s",
 // or null when it was 60 fps throughout. segments: [{ fps, from, to }] in seconds.
-export function describeFrameRates (segments) {
+export function describeFrameRates (segments, sizeText = '1080x1920') {
   const slow = segments.filter((s) => s.fps < FPS_LEVELS[0] && s.to - s.from >= 0.05)
   if (!slow.length) return null
   const total = segments.reduce((a, s) => a + (s.to - s.from), 0)
@@ -79,6 +79,6 @@ export function describeFrameRates (segments) {
   const whole = slowTime >= total - 0.1
   const lowest = Math.min(...slow.map((s) => s.fps))
   return whole && slow.length === 1
-    ? `this patch was too heavy for 60 fps at 1080x1920, so it recorded at ${lowest} fps the whole time (the MP4 is still 60 fps; frames are repeated, so motion is a little less smooth)`
+    ? `this patch was too heavy for 60 fps at ${sizeText}, so it recorded at ${lowest} fps the whole time (the MP4 is still 60 fps; frames are repeated, so motion is a little less smooth)`
     : `this patch was too heavy for 60 fps at times, so it recorded at ${list} (the MP4 is still 60 fps; frames are repeated in those parts)`
 }
