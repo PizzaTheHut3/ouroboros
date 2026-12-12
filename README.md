@@ -34,7 +34,7 @@ Then open http://localhost:5173. Everything runs locally and works offline.
   - `src([o0, o1, o2], mode, ease)`: switches between outputs on the beat, with transitions and easing.
   - `cube`, `sphere`, `plane`, `cylinder`, `torus`: 3D shapes with an output wrapped around them, e.g. `cube(o1).out()`.
 - **Hydra-aware syntax highlighting** and a **settings panel**:
-  - colours, font, wrapping lines halfway
+  - colours, font, and where the code sits on the screen (padding on each side)
   - a more visible text cursor and mouse pointer
   - which toolbar buttons show
   - saving and loading your settings to a file

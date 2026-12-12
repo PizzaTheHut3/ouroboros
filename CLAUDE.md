@@ -466,11 +466,18 @@ Update that README too when a change affects how Ouroboros is used.
   (stock tomorrow-night-eighties colours, i.e. the old look), `neon`. Editing one colour switches the preset to custom.
   Fonts: Windows' monospace fonts plus a few others, and a free-text "another installed font" (quotes/semicolons
   stripped). Size 10-48 px (default 18, as before).
-- **Wrap halfway** (`wrapHalf`, default off): `wrap-half` class on `<html>`; `syntax.css` sets the editor's
-  `.CodeMirror` width to `calc(50vw - 15px)` (it starts 15 px in), so CodeMirror's existing `lineWrapping` breaks lines
-  at the middle of the window, and `#display-code` gets `right: 50%` on the display window. The switch calls
-  `cm.refresh()` (the `fontChanged` path) so CodeMirror re-measures. Verified at 1024 px: editor right edge 512 px,
-  a long line went from 2 to 4 rows, cursor coordinates correct.
+- **Code position / padding** (2026-12-12, replaced the "wrap lines halfway" switch `wrapHalf`): editor page section
+  **code position**: `settings.padding = { top, right, bottom, left }` in % of the screen (0-80 per side; a side and
+  its opposite add up to at most 80, the side being dragged wins, `clampPadding`). `applySettings` sets
+  `--pad-top/right/bottom/left` on `<html>`; `syntax.css` positions the editor's `.CodeMirror` with them
+  (`top/left: 15px + pad`, `width: 100% - 60px - left - right`, `height: 100% - top - bottom`, so all zeros = the
+  stock box), and `display.html`'s `#display-code` rule uses the same variables. CodeMirror's `lineWrapping` breaks
+  lines at the box's right edge, so right padding also sets where lines wrap. Every change calls `cm.refresh()`
+  (`fontChanged` path). The section has a small picture of the screen (window aspect) with the code box in it,
+  presets (full screen, left half, right half, centre, bottom) and four sliders. Old saves with `wrapHalf: true` load as
+  right 50 (`normalizePadding`). "Reset everything" resets padding too.
+  Verified (headless Chromium, 1280×800): an old `wrapHalf` save → box 15..595 px; centre → 335,91..915,699 and a long
+  line wraps inside it; sliders clamp; full screen and reset → 15,15..1235,775 (same as before the change).
 - **Cursor options** (settings panel page **cursor**; `settings.cursor` in `hydraHome.editorSettings`):
   `style` line | block | underline, `width` 1–8 px (line thickness / underline height), `color` (swatches or picker;
   default #999999 = stock), `invert` (`mix-blend-mode: difference`, colour forced white; the cursors layer is raised

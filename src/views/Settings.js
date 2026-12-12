@@ -1,7 +1,7 @@
 // hydra@home: settings panel. Opened from the toolbar (gear icon) via
 // 'ui: toggle settings'. Pages:
 //   editor     syntax highlighting on/off and colours, code font and size,
-//              wrapping halfway, autocomplete (src/lib/editor-settings.js,
+//              code position (padding), autocomplete (src/lib/editor-settings.js,
 //              src/lib/autocomplete.js)
 //   cursor     text cursor shape/colour/invert/outline/blink/line highlight
 //              (src/lib/cursor-style.js, public/css/cursor.css) and the mouse pointer
@@ -18,6 +18,7 @@ import {
   loadSettings, saveSettings, applySettings,
   CURSOR_DEFAULTS, CURSOR_SWATCHES, CURSOR_WIDTH,
   MOUSE_DEFAULTS, MOUSE_SIZE, mouseCursorCss, normalizeSettings,
+  PADDING_SIDES, PADDING_MAX, PADDING_PRESETS, clampPadding,
 } from '../lib/editor-settings.js'
 import { buildSettingsFile, saveSettingsFile, readSettingsFile } from '../lib/settings-file.js'
 import { applyCursorToEditor } from '../lib/cursor-style.js'
@@ -270,15 +271,8 @@ export default class Settings extends Component {
     sizeRow.appendChild(this.sizeValue)
     body.appendChild(sizeRow)
 
-    // -- line wrapping
-    this.wrapSwitch = el('button', 'set-switch-row set-switch-block')
-    this.wrapSwitch.type = 'button'
-    this.wrapSwitch.setAttribute('role', 'switch')
-    this.wrapSwitch.appendChild(el('span', 'set-switch'))
-    this.wrapSwitch.appendChild(el('span', '', 'wrap lines halfway across the screen'))
-    // fontChanged: CodeMirror has to re-measure after its width changes
-    this.wrapSwitch.addEventListener('click', () => this.change((s) => { s.wrapHalf = !s.wrapHalf }, { fontChanged: true }))
-    body.appendChild(this.wrapSwitch)
+    // -- code position (padding); replaces the old "wrap lines halfway" switch
+    this.buildPaddingSection(body)
 
     // -- autocomplete (src/lib/autocomplete.js)
     this.acSwitch = el('button', 'set-switch-row set-switch-block')
@@ -294,7 +288,7 @@ export default class Settings extends Component {
     reset.type = 'button'
     reset.addEventListener('click', () => this.change((s) => {
       // the cursor page has its own reset
-      Object.assign(s, DEFAULTS, { colors: { ...DEFAULTS.colors }, cursor: s.cursor, mouse: s.mouse })
+      Object.assign(s, DEFAULTS, { colors: { ...DEFAULTS.colors }, padding: { ...DEFAULTS.padding }, cursor: s.cursor, mouse: s.mouse })
     }, { fontChanged: true }))
     body.appendChild(reset)
 
@@ -639,12 +633,77 @@ export default class Settings extends Component {
     }
     this.sizeInput.value = s.fontSize
     this.sizeValue.textContent = s.fontSize + 'px'
-    this.wrapSwitch.classList.toggle('on', s.wrapHalf)
-    this.wrapSwitch.setAttribute('aria-checked', String(s.wrapHalf))
+    this.refreshPadding()
     this.acSwitch.classList.toggle('on', s.autocomplete)
     this.acSwitch.setAttribute('aria-checked', String(s.autocomplete))
     this.refreshCursor()
     this.refreshMouse()
+  }
+
+  // ---- code position (padding) -------------------------------------------
+  // Space between the screen's edges and the code, in % of the screen
+  // (src/lib/editor-settings.js, public/css/syntax.css). A small picture of the
+  // screen shows where the code box sits.
+
+  buildPaddingSection (body) {
+    body.appendChild(el('h2', 'set-heading', 'code position'))
+    body.appendChild(el('p', 'set-note', 'Space between the edges of the screen and the code. Long lines wrap at the right edge of the code box.'))
+
+    // the little screen: the dark box is the screen, the lit box is the code
+    this.padPreview = el('div', 'set-pad-preview')
+    this.padPreview.setAttribute('aria-hidden', 'true')
+    this.padBox = el('div', 'set-pad-box')
+    ;['osc(10).rotate()', '  .kaleid(4)', '  .out()'].forEach((t) => this.padBox.appendChild(el('div', 'set-pad-line', t)))
+    this.padPreview.appendChild(this.padBox)
+    body.appendChild(this.padPreview)
+
+    const presets = el('div', 'set-row set-pad-presets')
+    this.padPresetButtons = PADDING_PRESETS.map(({ label, value }) => {
+      const b = el('button', 'set-button set-pad-preset', label)
+      b.type = 'button'
+      b.addEventListener('click', () => this.change((s) => { s.padding = { ...value } }, { fontChanged: true }))
+      presets.appendChild(b)
+      return { b, value }
+    })
+    body.appendChild(presets)
+
+    this.padInputs = {}
+    this.padValues = {}
+    PADDING_SIDES.forEach((side) => {
+      const row = el('label', 'set-row')
+      row.appendChild(el('span', 'set-label', side))
+      const input = el('input', 'set-range')
+      input.type = 'range'
+      input.min = 0
+      input.max = PADDING_MAX
+      input.step = 1
+      // fontChanged: CodeMirror has to re-measure after its box changes size
+      input.addEventListener('input', () => this.change((s) => {
+        s.padding = clampPadding({ ...s.padding, [side]: Number(input.value) }, side)
+      }, { fontChanged: true }))
+      row.appendChild(input)
+      const value = el('span', 'set-size-value')
+      row.appendChild(value)
+      this.padInputs[side] = input
+      this.padValues[side] = value
+      body.appendChild(row)
+    })
+  }
+
+  refreshPadding () {
+    const p = this.settings.padding
+    PADDING_SIDES.forEach((side) => {
+      if (String(this.padInputs[side].value) !== String(p[side])) this.padInputs[side].value = p[side]
+      this.padValues[side].textContent = p[side] + '%'
+    })
+    // same shape as this window (the editor's screen)
+    if (window.innerWidth > 0 && window.innerHeight > 0) this.padPreview.style.aspectRatio = `${window.innerWidth} / ${window.innerHeight}`
+    Object.assign(this.padBox.style, {
+      top: p.top + '%', right: p.right + '%', bottom: p.bottom + '%', left: p.left + '%',
+    })
+    this.padPresetButtons.forEach(({ b, value }) => {
+      b.classList.toggle('on', PADDING_SIDES.every((k) => value[k] === p[k]))
+    })
   }
 
   // ---- cursor page -------------------------------------------------------
