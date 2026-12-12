@@ -50,6 +50,7 @@ export default function toolbar(state, emit) {
         ${state.displayOpen ? icon("display-code", "fa-code" + (state.displayShowCode ? ' icon-on' : ' icon-off'), state.displayShowCode ? 'hide code on display' : 'show code on display', 'display: toggle code') : ''}
         ${icon("settings", "fa-cog" + (state.showSettings ? ' icon-on' : ''), state.showSettings ? 'close settings' : 'settings: editor, slideshow, toolbar', 'ui: toggle settings')}
         ${show('reference', state.showReference) ? icon("reference", "fa-book", state.showReference ? 'hide function reference' : 'show function reference', 'ui: toggle reference') : ''}
+        ${show('request', state.showRequest) ? icon("request", "fa-ticket-alt" + (state.showRequest ? ' icon-on' : ''), state.showRequest ? 'close the request form' : 'send a request or bug report (opens a GitHub issue)', 'ui: toggle request') : ''}
         ${show('info', state.showInfo) ? toggleInfo : ''}
         </div>
         </div>

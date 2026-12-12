@@ -7,6 +7,7 @@ import ShaderLoading from './ShaderLoading.js' // hydra@home: shader loading / c
 import recorderView from './recorder-view.js' // hydra@home: record button
 import Settings from './Settings.js' // hydra@home: settings panel (highlighting, colours, font)
 import SlideshowBar from './SlideshowBar.js' // hydra@home: slideshow progress bar
+import RequestPanel from './RequestPanel.js' // Ouroboros: send a request (GitHub issue)
 // import Editor from './EditorCm6.js'
 
 // hydra@home: slideshow classes (public/css/slideshow.css)
@@ -30,6 +31,7 @@ export default function mainView(state, emit) {
   ${state.cache(Editor, 'editor').render(state, emit)}
   ${state.cache(Reference, 'reference').render(state, emit)}
   ${state.cache(Settings, 'settings').render(state, emit)}
+  ${state.cache(RequestPanel, 'request').render(state, emit)}
   ${state.cache(ShaderLoading, 'shader-loading').render(state, emit)}
   ${recorderView(state, emit)}
   ${state.cache(SlideshowBar, 'slideshow-bar').render(state, emit)}
