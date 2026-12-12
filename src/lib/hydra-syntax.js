@@ -44,10 +44,10 @@ const GLOBAL_NAMES = [
   'fast', 'smooth', 'ease', 'offset', 'fit',
   // audio
   'fft', 'setBins', 'setSmooth', 'setCutoff', 'setScale', 'show', 'hide', 'onBeat', 'vol',
-  // hydra-iterate / hydra-instance / hydra-wrap / hydra-text / shader park
+  // hydra-iterate / hydra-instance / hydra-wrap / hydra-text
   'iterate', 'fromText', 'stack', 'when', 'every', 'seed', 'rand', 'pick', 'instance',
   'hydraWrap', 'setWrap', 'setNoWrap', 'setVoid', 'setCustom',
-  'createText', 'sculptToHydraRenderer',
+  'createText',
 ]
 const OUTPUT_RE = /^[os]\d+$/
 

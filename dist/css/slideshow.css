@@ -1,0 +1,33 @@
+/* hydra@home: slideshow mode (src/stores/slideshow-store.js) */
+
+/* progress bar: fills up until the next sketch */
+#slideshow-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+}
+
+body.slideshow-progress #slideshow-bar { display: block; }
+
+#slideshow-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.7);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* toolbar button while playing */
+#slideshow-icon.icon-on { color: #ffcc66; }
+
+/* "hide the code while playing" */
+body.slideshow-hide-code .CodeMirror,
+body.slideshow-hide-code #editor-container .console {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

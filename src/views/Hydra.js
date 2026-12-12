@@ -11,8 +11,6 @@ import { setupDisplayWindow } from './../lib/display-window.js' // hydra@home: d
 import { setupRecorder } from './../lib/recorder.js' // hydra@home: record button
 import { installDefaultForUndefined } from './../lib/empty-args.js' // Local change: osc(, 1) keeps defaults
 import { mediaFolder, installMediaSources } from './../lib/media-folder.js' // Local change: s0.initImage("name") from a media folder
-// hydra@home: Shader Park, bundled locally (Apache-2.0, see lib/vendor/shader-park-core.NOTICE.txt)
-import { sculptToHydraRenderer as spSculptToHydraRenderer } from './../lib/vendor/shader-park-core.esm.js'
 
 let pb
 
@@ -126,7 +124,6 @@ export default class HydraCanvas extends Component {
     // The function reference panel uses this for its "show extras" toggle.
     window.hydraStandardFunctions = new Set(Object.keys(this.hydra.generator.glslTransforms))
     this.loadBuiltInExtensions()
-    this.setupShaderPark()
     // Local change: s0.initImage("cat") / s0.initVideo("clip") find files in the media folder
     // chosen in settings > media (lib/media-folder.js, CLAUDE.md change 20)
     installMediaSources(this.hydra, {
@@ -141,40 +138,6 @@ export default class HydraCanvas extends Component {
     window.P5 = P5
     // window.pb = pb
     this.emit('hydra loaded')
-  }
-
-  // Local change: Shader Park built in as the global sculptToHydraRenderer(fn, uniforms).
-  // Shader Park's own .out() compiles immediately (freezing the editor for its large
-  // shaders) and permanently replaces output.tick to clear each frame. Instead, its
-  // render passes are captured and sent through the background loader, which applies
-  // the clear-each-frame tick only while the Shader Park patch is on that output.
-  setupShaderPark() {
-    const hydra = this.hydra
-    const loader = this.loader
-    window.sculptToHydraRenderer = (source, userUniforms) => {
-      const sculpture = spSculptToHydraRenderer(source, userUniforms)
-      return {
-        out: (output = hydra.o[0]) => {
-          let passes = null
-          // a stand-in output that records what Shader Park would render
-          sculpture.out({
-            regl: output.regl,
-            getTexture: () => output.getTexture(),
-            render: (p) => { passes = p }
-          })
-          if (!passes) return
-          if (loader) {
-            loader.outPasses(output, passes, { clearEachFrame: true })
-          } else {
-            output.render(passes)
-            output.tick = function (props) {
-              output.regl.clear({ color: [0, 0, 0, 1], framebuffer: output.getTexture() })
-              output.draw(props)
-            }
-          }
-        }
-      }
-    }
   }
 
   // Local change: built-in extensions, served from public/extensions/ so they work offline.

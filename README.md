@@ -46,7 +46,7 @@ Then open http://localhost:5173. Everything runs locally and works offline.
 - **No freezing when running code:** new shaders compile in the background while the current patch keeps
   playing, and slow loads can be cancelled.
 - **Built-in libraries**, loaded offline: hyper-hydra (geikha), extra-shaders-for-hydra (Thomas Jourdan),
-  Shader Park, plus new ones:
+  plus new ones:
   - `iterate` / `stack`: generate patches with code.
   - `.instance()`: a grid of copies in one fast pass.
   - `src([o0, o1, o2], mode, ease)`: switches between outputs on the beat, with transitions and easing.
@@ -76,8 +76,6 @@ Then open http://localhost:5173. Everything runs locally and works offline.
   `public/extensions/`, and the top of each file says whether it was changed.
 - [extra-shaders-for-hydra](https://metagrowing.org/extra-shaders-for-hydra/) by Thomas Jourdan
   (lib-noise, lib-pattern, lib-cond, lib-color, lib-softpattern): AGPL-3.0.
-- [Shader Park](https://shaderpark.com) core by Peter Whidden, Torin Blankensmith and contributors: Apache-2.0
-  (see `src/lib/vendor/shader-park-core.NOTICE.txt`).
 - p5.js: LGPL-2.1.
 
 Ouroboros itself is licensed under the [GNU AGPL-3.0](LICENSE), like Hydra.

@@ -48,7 +48,6 @@ const GLOBALS = [
   fn('rand', 'global', '(min = 0, max = 1)', 'A random number, chosen once.'),
   fn('pick', 'global', '(array)', 'A random element, chosen once.'),
   fn('createText', 'source', '()', 'A text source you can keep changing.'),
-  fn('sculptToHydraRenderer', 'source', '(() => { ... }, uniforms)', 'A Shader Park sculpture as a Hydra source.'),
 ]
 for (let i = 0; i < 16; i++) GLOBALS.push(val('o' + i, 'output'))
 for (let i = 0; i < 4; i++) GLOBALS.push(val('s' + i, 'output'))

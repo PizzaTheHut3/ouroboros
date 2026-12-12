@@ -132,15 +132,9 @@ export default function setupBackgroundCompile (hydra, { onError = () => {}, onW
 
   // Installs a finished job on its output.
   const install = (output, job) => {
-    // Shader Park patches clear the output every frame (job.clearEachFrame).
-    // Any other patch puts the normal per-frame tick back, so feedback works again.
+    // Code that replaced output.tick (e.g. a sketch that imports Shader Park's own Hydra
+    // bridge from the internet) loses it here, so the normal per-frame tick and feedback come back.
     if (Object.prototype.hasOwnProperty.call(output, 'tick')) delete output.tick
-    if (job.clearEachFrame) {
-      output.tick = function (props) {
-        output.regl.clear({ color: [0, 0, 0, 1], framebuffer: output.getTexture() })
-        output.draw(props)
-      }
-    }
     if (!job.chooser) {
       output.render(job.glslList[0]) // regl compiles the same (now cached) source
       return
@@ -248,15 +242,15 @@ export default function setupBackgroundCompile (hydra, { onError = () => {}, onW
 
   // Queue one or more shader variants for an output. With several variants,
   // chooser() returns which one to draw each frame once they're all loaded.
-  const queue = (output, glslList, chooser = null, { clearEachFrame = false } = {}) => {
+  const queue = (output, glslList, chooser = null) => {
     if (!sizeCheck(glslList)) return
 
     let job
     try {
-      job = { glslList, chooser, clearEachFrame, parts: glslList.map((g) => startCompile(output.vert, g[0].frag)) }
+      job = { glslList, chooser, parts: glslList.map((g) => startCompile(output.vert, g[0].frag)) }
     } catch (e) {
       // anything unexpected: compile the normal (blocking) way
-      try { install(output, { glslList, chooser, clearEachFrame }) } catch (err) { console.log('shader could not compile', err) }
+      try { install(output, { glslList, chooser }) } catch (err) { console.log('shader could not compile', err) }
       return
     }
 
@@ -310,10 +304,6 @@ export default function setupBackgroundCompile (hydra, { onError = () => {}, onW
         glslList.push(g)
       }
       queue(output, glslList, chooser)
-    },
-    // ready-made render passes (used for Shader Park): [{ frag, uniforms }]
-    outPasses (output, passes, opts) {
-      queue(output, [passes], null, opts)
     },
     cancel,
     get loading () {
