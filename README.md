@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo/ouroboros-logo.svg" alt="Ouroboros logo: a rainbow snake eating its own tail" width="200"></p>
+<p align="center"><img src="docs/logo/ouroboros-logo.svg" alt="Ouroboros logo: a finned loop that fades from magenta to blue" width="200"></p>
 
 # Ouroboros
 
