@@ -574,8 +574,9 @@ Update that README too when a change affects how Ouroboros is used.
 - Settings panel: third page **toolbar**, with one switch per button (with its icon) and **reset toolbar**.
 - `#toolbar-container` is now `display: flex`.
 - **Share to gallery removed** (2026-12-12, Joel's request): the upload button (`gallery:shareSketch`, only shown when a
-  gallery server was set) is gone from `toolbar.js` and `TOOLBAR_BUTTONS`. Its event and Ctrl+Shift+G shortcut are
-  still in the code (they do nothing useful without a gallery server).
+  gallery server was set) is gone from `toolbar.js` and `TOOLBAR_BUTTONS`, and so is its Ctrl+Shift+G shortcut
+  (`editor/keymaps.js` and the unused cm6 keymaps). The `gallery:shareSketch` handler in `gallery-store.js` stays,
+  with nothing calling it.
 - Verified in the browser pane: the defaults, collapse/expand (all five transitions run, the state is remembered),
   the switches and reset.
 
