@@ -96,7 +96,7 @@ Update that README too when a change affects how Ouroboros is used.
     It must load **after** `hydra-outputs.js`: it reuses `oS` when present (keeping the
     filtering), and would otherwise recreate the output framebuffers.
   - Load order (in `loadBuiltInExtensions`): outputs, fractals, text, noise, pattern, cond, color, softpattern, wrap,
-    iterate, instance, srcarray (change 4c), 3d (change 4d), apply (change 21).
+    iterate, instance, srcarray (change 4c), 3d (change 4d), apply (change 21), feeds (change 27).
   - `hydra-iterate.js`: **written for hydra@home**, not from upstream. Built-in versions of the patterns in the Hydra
     "Automatic patches" guide, all plain JS that builds ordinary chains:
     - `src.iterate(n, (s, i, t) => s...)`: i is 1..n, t = i/n. A step that returns `undefined` keeps the chain; a
@@ -802,6 +802,32 @@ Update that README too when a change affects how Ouroboros is used.
 - Verified: the zip served by `serve.ps1` (PowerShell 7 on Linux) loads the app in headless Chromium with no errors
   and `osc().out()` draws; second start detected; 404 for missing files and `..` paths; the settings link shows on a
   github.io address only. Not tested on Windows itself (no Windows here) or the release job (runs after merge).
+
+### 27. Any number input takes a feed (`public/extensions/hydra-feeds.js`, 2026-12-12)
+- Every `float` input of every shader function (stock, extensions, `setFunction`) also takes a **chain**
+  (`osc(noise(2))`) or an **output/source** (`shape(4, o1)`, `s0`). The value at each pixel is the feed's
+  brightness there: `_luminance(rgb)` (the same weights as `luma()`), or the exact value when the colour is grey.
+- `.range(low, high)` (new `color` function, same file): `mix(low, high, luminance)` as grey, so
+  `osc(noise(2).range(5, 60))` gives frequencies 5..60. Skipped by hydra-apply (`SKIP`), so no `applyRange`.
+- **How:** stock already inlines a chain given for a float input (`shaderString` in hydra-synth `generate-glsl.js`),
+  but as a vec4: `format-arguments.js` would convert it with `sum`, except `glsl_return_type` is never set anywhere,
+  so the shader failed to compile (an output there became `[object Object]`). The extension wraps
+  `sourceClass.prototype.compile` (loaded last, so it wraps hydra-instance's wrapper): on a **copy** of the
+  transform list, each float argument that is a chain or a texture source (outputs go through `generators.src`) is
+  replaced by `{ transforms: [...feed, _feedValue] }`, where `_feedValue` is an unregistered `color` transform with
+  `glsl_return_type: 'float'` returning that luminance. Chains given for texture inputs (blend, modulate) are
+  converted inside too, recursively. The user's chains are never changed.
+- **No cost for existing patches:** when no float input is a feed, `convertList` returns the same array, so the
+  shader text is exactly what it was. A feed costs one more evaluation of its chain per pixel.
+- Feeds are read at the screen `st` (stock's inlining), not the function's transformed coordinates.
+- Reference panel: `range` blurb, origin `feeds`, and an extras section "Feeds as inputs" (`reference-data.js`).
+- Verified (headless Chromium, time frozen): `shape(4, solid(.3,.3,.3))` = `shape(4, .3)`, `osc(solid(1,1,1)
+  .range(5, 60), .1)` = `osc(60, .1)`, `osc(10, .1, o3)` with o3 grey 128 = `osc(10, .1, 128/255)`,
+  `modulate(noise(3), solid(.2,.2,.2))` = `modulate(noise(3), .2)`, all pixel-exact; `modulate(..., .2,
+  solid(1,1,1).range(0, PI))` and a feed inside a blend input within 1/255. A numeric patch's transform list is
+  returned unchanged; the user's chain keeps its length. Compile with no errors: nested feeds, `instance()`,
+  `cube(o3, feed)`, `src(o3).scale(feed)`, `osc(s0)`, `rotate(voronoi(5).range(0, 3.14))`.
+- Online Hydra can't run sketches that use it (stock fails to compile a chain in a number input).
 
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly

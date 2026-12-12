@@ -32,8 +32,8 @@
         const applyName = (name) => 'apply' + name[0].toUpperCase() + name.slice(1);
         const made = new Set(); // names of apply functions this file defined
         // stock sum() doesn't compile (its GLSL uses an undeclared 's' and returns a float),
-        // so it gets no apply version
-        const SKIP = new Set(['sum']);
+        // so it gets no apply version; range() (hydra-feeds) only maps brightness for feeds
+        const SKIP = new Set(['sum', 'range']);
 
         const define = (base) => {
             const name = base.name;

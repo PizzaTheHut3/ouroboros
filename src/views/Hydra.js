@@ -157,7 +157,8 @@ export default class HydraCanvas extends Component {
       'hydra-instance.js',  // hydra@home: instance (grid instancing in one pass)
       'hydra-srcarray.js',  // hydra@home: src([o0, o1, ...], mode, ease) switching on the beat; after hydra-wrap
       'hydra-3d.js',        // hydra@home: cube, sphere, plane, cylinder, torus wrapping an output
-      'hydra-apply.js'      // Ouroboros: applyShift(mask, ...) etc., masked color functions; last, so every color function gets one
+      'hydra-apply.js',     // Ouroboros: applyShift(mask, ...) etc., masked color functions; after the others, so every color function gets one
+      'hydra-feeds.js'      // Ouroboros: any number input takes a feed (osc(noise(2).range(5, 60))); last, wraps compile
     ]
     files.forEach((file) => {
       try {

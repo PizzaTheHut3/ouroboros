@@ -40,6 +40,7 @@ export const ORIGIN = {
   graua: 'color', colcross: 'color', coldot: 'color', colboost: 'color', colreflect: 'color', hsvshift: 'color',
   blinking: 'soft-patterns', blobs: 'soft-patterns', softconcentric: 'soft-patterns',
   phasenoise: 'soft-patterns', sdfmove: 'soft-patterns', smoothsun: 'soft-patterns',
+  range: 'feeds',
   cube: '3d', sphere: '3d', plane: '3d', cylinder: '3d', torus: '3d',
   // stock functions that a library replaces (still standard names)
   scroll: 'changed by hydra-wrap', scrollX: 'changed by hydra-wrap', scrollY: 'changed by hydra-wrap',
@@ -159,6 +160,7 @@ export const BLURBS = {
   colboost: 'Normalizes the colors to full strength (the other source is not used).',
   colreflect: 'Bends the colors around the direction of another source\'s color.',
   hsvshift: 'Shifts hue and scales saturation and brightness.',
+  range: 'Turns brightness 0 to 1 into a grey from low to high. Made for feeds: osc(noise(2).range(5, 60)) gives a frequency from 5 to 60.',
 
   // ---- soft patterns (Thomas Jourdan)
   blinking: 'A grid of softly blinking colored tiles.',
@@ -241,6 +243,17 @@ export const EXTRA_SECTIONS = [
       { name: '.ease', signature: "[1, 2, 3].ease('easeInOutCubic')", blurb: 'Glides between values with an easing curve.', inputs: [['ease', 'easing name or function']] },
       { name: '.offset', signature: '[1, 2, 3].offset(amount)', blurb: 'Shifts the timing of the steps.', inputs: [['amount', '0 to 1, fraction of a step']] },
       { name: '.fit', signature: '[1, 2, 3].fit(low, high)', blurb: 'Rescales the values to a new range.', inputs: [['low', 'new minimum'], ['high', 'new maximum']] }
+    ]
+  },
+  {
+    title: 'Feeds as inputs',
+    standard: false,
+    about: 'Ouroboros: any number input of any function also takes a feed, a chain or an output. Its brightness at each pixel (0 to 1) becomes the value there, so one function can have a different setting across the screen. Patches that only use numbers, functions and arrays are not affected.',
+    entries: [
+      { name: 'chain as input', signature: 'osc(noise(2), .1)', blurb: 'The noise sets the frequency per pixel. Wrap it in .range() for a useful range: osc(noise(2).range(5, 60)).', inputs: [['feed', 'any chain: noise(2), osc(4).kaleid(), voronoi(5), ...']] },
+      { name: 'output as input', signature: 'shape(4, o1)', blurb: "o1's brightness sets the size. Works with o0 to o15 and s0 to s3, including feedback.", inputs: [['feed', 'an output or source']] },
+      { name: '.range', signature: 'noise(2).range(low, high)', blurb: 'Maps the feed\'s brightness 0 to 1 onto low to high.', inputs: [['low', 'value where the feed is black'], ['high', 'value where the feed is white']] },
+      { name: 'where it is read', signature: 'osc(10).rotate(voronoi(5).range(0, 3.14))', blurb: 'A feed is read at the screen position, not at the moved or warped coordinates, and costs about as much as drawing that chain once more.', inputs: [] }
     ]
   },
   {

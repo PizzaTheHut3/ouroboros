@@ -51,6 +51,8 @@ Then open http://localhost:5173. Everything runs locally and works offline.
   - `.instance()`: a grid of copies in one fast pass.
   - `src([o0, o1, o2], mode, ease)`: switches between outputs on the beat, with transitions and easing.
   - `cube`, `sphere`, `plane`, `cylinder`, `torus`: 3D shapes with an output wrapped around them, e.g. `cube(o1).out()`.
+  - **Feeds as inputs:** any number input also takes a chain or an output, read per pixel, e.g.
+    `osc(noise(2).range(5, 60)).out()` or `shape(4, o1)`. Patches that don't use it compile exactly as before.
 - **Hydra-aware syntax highlighting** and a **settings panel**:
   - colours, font, and where the code sits on the screen (padding on each side)
   - a more visible text cursor and mouse pointer
