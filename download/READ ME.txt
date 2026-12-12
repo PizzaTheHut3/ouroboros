@@ -1,0 +1,30 @@
+OUROBOROS - downloaded copy
+===========================
+
+Ouroboros is a live-coding video synth based on Hydra. This folder runs it on your computer with
+nothing to install.
+
+WINDOWS
+1. Unzip the whole folder first (right-click the zip > Extract All). It won't start from inside the zip.
+2. Double-click "Start Ouroboros.cmd".
+   A small window opens and Ouroboros opens in Chrome or Edge at http://localhost:5174/
+   If Windows says "Windows protected your PC", click "More info" > "Run anyway"
+   (it's a 5-line script; you can open it in Notepad to read it, and serve.ps1 too).
+3. Keep the small window open while you use Ouroboros. Close it to stop.
+
+MAC / LINUX
+Double-click start-ouroboros.command (Mac) or run: sh start-ouroboros.command
+It needs Python 3 (most Macs ask to install the developer tools the first time).
+
+GOOD TO KNOW
+- Use Chrome or Edge. Firefox and Safari miss some features (media folder, saving files).
+- Your settings are saved in the browser, per address. To bring settings over from the online copy
+  (pizzathehut3.github.io/ouroboros), use settings (gear) > "save settings to a file" there,
+  then "load settings from a file" here.
+- Recording downloads the clip straight from the browser (the trimmed, re-encoded version needs
+  the full install with ffmpeg; see the project page).
+- Works offline. Only a few things reach the internet if it's there: the Google font and
+  sketches that load code from other websites.
+- To update: download the zip again and replace this folder. Settings stay (same address).
+
+Project page: https://github.com/PizzaTheHut3/ouroboros

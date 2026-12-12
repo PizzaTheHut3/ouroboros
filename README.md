@@ -8,7 +8,25 @@ contributors, with extra features for performing and live coding at home. You wr
 The name comes from the [ouroboros](https://en.wikipedia.org/wiki/Ouroboros), a snake eating its own tail, like a
 Hydra feedback loop.
 
-## Running it
+## Download and run it
+
+**[⬇ Download Ouroboros.zip](https://github.com/PizzaTheHut3/ouroboros/releases/latest/download/Ouroboros.zip)**
+(about 6 MB, nothing to install), or **[use it online](https://pizzathehut3.github.io/ouroboros/)** with no download.
+
+1. Unzip it (right-click > Extract All).
+2. Windows: double-click **Start Ouroboros.cmd**. Mac/Linux: double-click or run `start-ouroboros.command`
+   (needs Python 3).
+3. Ouroboros opens in Chrome or Edge at http://localhost:5174 and works offline. Keep the small window open while
+   you use it; close it to stop.
+
+If Windows shows "Windows protected your PC", click **More info > Run anyway**. The launcher is a short script that
+runs a local web server with the PowerShell built into Windows (`serve.ps1`, readable in Notepad). The zip is rebuilt
+from `main` on every change; download it again to update (your settings stay). `READ ME.txt` inside has the details.
+
+Recording works in both, but the browser downloads the clip as it is. Trimmed, re-encoded clips saved to
+`Videos\Ouroboros` need the version run from source (below).
+
+## Running it from source
 
 You need [Node.js](https://nodejs.org) and Chrome or Edge.
 

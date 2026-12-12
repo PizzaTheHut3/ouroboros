@@ -759,6 +759,30 @@ Update that README too when a change affects how Ouroboros is used.
   the title, label, body with a fenced code block and the details; long code → clipboard note, link 593 chars;
   draft cleared after sending; Esc closes.
 
+### 26. Ready-to-run download, Ouroboros.zip (`download/`, `scripts/make-download.sh`, 2026-12-12)
+- Joel asked for an easy way to get Ouroboros from the GitHub page and run it locally. The Pages workflow
+  (`.github/workflows/pages.yml`) now also packages the built site with `scripts/make-download.sh` into
+  `Ouroboros.zip`: one folder `Ouroboros/` with `app/` (the built site + `ouroboros-version.txt`), `Start Ouroboros.cmd`,
+  `serve.ps1`, `start-ouroboros.command`, `READ ME.txt` and `LICENSE.txt`.
+- Published twice on every push to `main`: beside `index.html` on the Pages site, and as the GitHub release
+  `download` (the `release` job deletes and recreates it, `--latest`), so
+  `https://github.com/PizzaTheHut3/ouroboros/releases/latest/download/Ouroboros.zip` is always the newest build.
+  The README's top section links it.
+- **Nothing to install** (Joel's work-computer rule): `Start Ouroboros.cmd` runs `serve.ps1` with the Windows
+  PowerShell 5.1 built into Windows (`-ExecutionPolicy Bypass`, process only). It's a `System.Net.HttpListener` on
+  `http://localhost:5174/` (localhost only, no admin needed) serving `app/` with proper MIME types (module scripts
+  need `text/javascript`), `Cache-Control: no-cache`, and a check that the resolved path stays inside `app/`.
+  It opens Chrome, else Edge, else the default browser. A second start finds the running one through
+  `ouroboros-version.txt` and just opens it; if 5174 is taken by something else it tries 5175-5183 and warns that
+  settings (localStorage is per address) won't carry over. Keep `serve.ps1` ASCII and PowerShell 5.1 syntax.
+  Mac/Linux: `start-ouroboros.command` uses `python3 -m http.server`.
+- `.gitattributes` gives the Windows files in `download/` CRLF line endings.
+- The online copy's settings panel footer shows a "download Ouroboros…" link (only on `*.github.io`).
+- The built copies (download and Pages) record by downloading Chrome's file; trimmed recordings need the dev server.
+- Verified: the zip served by `serve.ps1` (PowerShell 7 on Linux) loads the app in headless Chromium with no errors
+  and `osc().out()` draws; second start detected; 404 for missing files and `..` paths; the settings link shows on a
+  github.io address only. Not tested on Windows itself (no Windows here) or the release job (runs after merge).
+
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly
   `server.fs.deny` bypasses (reading files outside the project) and launch-editor command injection on Windows.

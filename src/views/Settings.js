@@ -783,6 +783,14 @@ export default class Settings extends Component {
     this.fileStatus = el('p', 'set-status set-file-status', '')
     this.fileStatus.setAttribute('aria-live', 'polite')
     foot.appendChild(this.fileStatus)
+    // Ouroboros: on the online copy (GitHub Pages), offer the ready-to-run download (Ouroboros.zip, built beside
+    // index.html by .github/workflows/pages.yml). Not shown in the local or downloaded copies.
+    if (/\.github\.io$/i.test(location.hostname)) {
+      const dl = el('a', 'set-download', 'download Ouroboros to run without the internet (zip, nothing to install)')
+      dl.href = 'Ouroboros.zip'
+      dl.setAttribute('download', '')
+      foot.appendChild(dl)
+    }
     panel.appendChild(foot)
   }
 

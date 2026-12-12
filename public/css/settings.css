@@ -97,6 +97,16 @@ body.reference-open #settings-panel {
 .set-file-status:empty { display: none; }
 .set-file-status.error { color: #ff6b6b; }
 
+/* online copy only: link to the download (Settings.js buildFileFooter) */
+.set-download {
+  display: block;
+  margin: 8px 0 2px;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.8;
+}
+.set-download:hover { opacity: 1; }
+
 /* pages: editor / slideshow */
 .set-tabs {
   display: flex;
