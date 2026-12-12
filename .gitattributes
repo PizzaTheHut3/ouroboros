@@ -1,0 +1,4 @@
+# Ouroboros download launchers: Windows line endings for the Windows files.
+download/*.cmd text eol=crlf
+download/*.ps1 text eol=crlf
+download/*.txt text eol=crlf

@@ -1,5 +1,8 @@
 # Ouroboros: build the app and publish it on GitHub Pages (https://pizzathehut3.github.io/ouroboros/)
 # on every push to main. Can also be started by hand from the Actions tab.
+# It also packages the ready-to-run download Ouroboros.zip (scripts/make-download.sh): put on the Pages
+# site beside index.html, and on the repo's Releases page as the release "download" (replaced each time),
+# so https://github.com/PizzaTheHut3/ouroboros/releases/latest/download/Ouroboros.zip is always the newest.
 name: Deploy to GitHub Pages
 
 on:
@@ -27,6 +30,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vite build --outDir _site --emptyOutDir
+      - run: bash scripts/make-download.sh _site _site/Ouroboros.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ouroboros-download
+          path: _site/Ouroboros.zip
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -40,3 +48,23 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ouroboros-download
+      - name: Replace the "download" release with this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete download --cleanup-tag --yes || true
+          gh release create download Ouroboros.zip --target "$GITHUB_SHA" --latest \
+            --title "Ouroboros (latest build)" \
+            --notes "Ready-to-run Ouroboros, built from ${GITHUB_SHA::7}. Download **Ouroboros.zip**, unzip it, and double-click **Start Ouroboros.cmd** (Windows) or **start-ouroboros.command** (Mac/Linux). Nothing to install; see READ ME.txt inside. This release is replaced automatically on every change."
