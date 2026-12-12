@@ -23,7 +23,7 @@ import { buildSettingsFile, saveSettingsFile, readSettingsFile } from '../lib/se
 import { applyCursorToEditor } from '../lib/cursor-style.js'
 import { setAutocomplete } from '../lib/autocomplete.js'
 import { SLIDESHOW_LIMITS, SLIDESHOW_DEFAULTS, formatSeconds } from '../lib/slideshow-settings.js'
-import { TOOLBAR_BUTTONS } from '../stores/toolbar-store.js'
+import { TOOLBAR_BUTTONS, serializeToolbar } from '../stores/toolbar-store.js'
 import { mediaFolder } from '../lib/media-folder.js'
 
 const TAB_KEY = 'hydraHome.settingsTab'
@@ -792,11 +792,11 @@ export default class Settings extends Component {
   }
 
   async saveToFile () {
-    const tb = this.state.toolbar || {}
+    const tb = this.state.toolbar
     const data = buildSettingsFile({
       editor: this.settings,
       slideshow: this.state.slideshow && this.state.slideshow.settings,
-      toolbar: { collapsed: !!tb.collapsed, hidden: tb.hidden || {} },
+      toolbar: serializeToolbar(tb),
     })
     try {
       const how = await saveSettingsFile(data)

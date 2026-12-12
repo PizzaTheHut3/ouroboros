@@ -17,11 +17,13 @@ export const TOOLBAR_BUTTONS = [
   { id: 'shuffle', icon: 'fa-random', label: 'random sketch from your list' },
   { id: 'slideshow', icon: 'fa-images', label: 'slideshow' },
   { id: 'mutator', icon: 'fa-dice', label: 'make random change', hiddenByDefault: true },
-  { id: 'share', icon: 'fa-upload', label: 'share to the gallery (only with a gallery server)' },
   { id: 'record', icon: 'fa-circle', label: 'record 30 s video' },
   { id: 'display', icon: 'fa-tv', label: 'display window (and its code button)' },
   { id: 'reference', icon: 'fa-book', label: 'function reference' },
   { id: 'info', icon: 'fa-question-circle', label: 'show info window', hiddenByDefault: true },
+  // addedLater: toolbars saved before this button existed don't mention it, so
+  // it takes its default there (see normalizeToolbar)
+  { id: 'request', icon: 'fa-ticket-alt', label: 'send a request or bug report (GitHub issue)', hiddenByDefault: true, addedLater: true },
 ]
 
 const defaultHidden = () => {
@@ -36,20 +38,34 @@ function load () {
   return normalizeToolbar(saved)
 }
 
-// checks a toolbar setting (from localStorage or a settings file)
+// checks a toolbar setting (from localStorage or a settings file).
+// Saved `hidden` maps list every button as true/false (serializeToolbar). Older
+// saves only listed hidden buttons (true), so a missing button counts as shown,
+// except buttons added later, which take their own default.
 export function normalizeToolbar (saved) {
   if (!saved || typeof saved !== 'object') saved = {}
   const hidden = {}
   const src = saved.hidden && typeof saved.hidden === 'object' ? saved.hidden : defaultHidden()
-  TOOLBAR_BUTTONS.forEach((b) => { if (src[b.id] === true) hidden[b.id] = true })
+  TOOLBAR_BUTTONS.forEach((b) => {
+    const v = src[b.id]
+    const hide = typeof v === 'boolean' ? v : (b.addedLater ? !!b.hiddenByDefault : false)
+    if (hide) hidden[b.id] = true
+  })
   return { collapsed: saved.collapsed === true, hidden }
+}
+
+// what goes to localStorage and settings files: every button, true or false
+export function serializeToolbar (tb) {
+  const hidden = {}
+  TOOLBAR_BUTTONS.forEach((b) => { hidden[b.id] = !!(tb && tb.hidden && tb.hidden[b.id]) })
+  return { collapsed: !!(tb && tb.collapsed), hidden }
 }
 
 export default function toolbarStore (state, emitter) {
   const tb = state.toolbar = load()
 
   const save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ collapsed: tb.collapsed, hidden: tb.hidden })) } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(serializeToolbar(tb))) } catch (e) {}
     emitter.emit('render')
   }
 

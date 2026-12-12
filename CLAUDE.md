@@ -573,6 +573,10 @@ Update that README too when a change affects how Ouroboros is used.
   so it can be closed. The display window's code button follows the display button.
 - Settings panel: third page **toolbar**, with one switch per button (with its icon) and **reset toolbar**.
 - `#toolbar-container` is now `display: flex`.
+- **Share to gallery removed** (2026-12-12, Joel's request): the upload button (`gallery:shareSketch`, only shown when a
+  gallery server was set) is gone from `toolbar.js` and `TOOLBAR_BUTTONS`, and so is its Ctrl+Shift+G shortcut
+  (`editor/keymaps.js` and the unused cm6 keymaps). The `gallery:shareSketch` handler in `gallery-store.js` stays,
+  with nothing calling it.
 - Verified in the browser pane: the defaults, collapse/expand (all five transitions run, the state is remembered),
   the switches and reset.
 
@@ -736,6 +740,24 @@ Update that README too when a change affects how Ouroboros is used.
   GLSL; `modulate(solid(1,0,0), .25, PI/2)` = `modulate(solid(0,1,0), .25)` and `modulate(solid(1,0,0), .25, PI)` =
   `modulate(solid(1,0,0), -.25)`, both pixel-exact; a function and an array as direction render.
 - Online Hydra has no third input: a sketch that uses it runs there with the direction ignored.
+
+### 25. Request button: send Joel a GitHub issue (`src/views/RequestPanel.js`, `src/lib/issue-request.js`, 2026-12-12)
+- Toolbar **ticket** icon (`request`, **hidden by default**; turn it on in settings > toolbar) → `ui: toggle request`
+  (`state.showRequest`, `store.js`; opening it closes the settings panel and vice versa). Panel styles:
+  `public/css/request.css` plus the settings panel's classes.
+- Form: kind (idea → label `enhancement`, bug → `bug`, question → `question`), title, details, switches to include the
+  editor code (default off) and browser/screen details (default on: host + path, user agent, sizes; never `?code=`).
+  **open on GitHub** (or Ctrl+Enter) opens `github.com/PizzaTheHut3/ouroboros/issues/new?title=&body=&labels=` in a
+  new tab; the issue is only created when **Create** is pressed there, signed in to GitHub. No token in the app (it's
+  public on GitHub Pages). The draft is kept in localStorage `hydraHome.requestDraft` until sent.
+- Links stay under 7500 characters (GitHub refuses ~8 KB): code that doesn't fit is copied to the clipboard instead,
+  with a note in the issue to paste it.
+- **Toolbar save format** (`toolbar-store.js`): `hidden` is now saved with every button as `true`/`false`
+  (`serializeToolbar`, also used by settings files). Old saves listed only hidden buttons, so a missing button meant
+  shown; buttons marked `addedLater` take their own default instead, so this one stays off for existing setups.
+- Verified (headless Chromium): hidden with an old-style saved toolbar; shown via the settings switch; the link has
+  the title, label, body with a fenced code block and the details; long code → clipboard note, link 593 chars;
+  draft cleared after sending; Esc closes.
 
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly

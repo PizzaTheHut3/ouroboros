@@ -101,6 +101,16 @@ export default function store(state, emitter) {
   state.showSettings = false
   emitter.on('ui: toggle settings', () => {
     state.showSettings = !state.showSettings
+    if (state.showSettings) state.showRequest = false
+    emitter.emit('render')
+  })
+
+  // Ouroboros: request panel (src/views/RequestPanel.js); it sits where the
+  // settings panel does, so opening one closes the other
+  state.showRequest = false
+  emitter.on('ui: toggle request', () => {
+    state.showRequest = !state.showRequest
+    if (state.showRequest) state.showSettings = false
     emitter.emit('render')
   })
 
