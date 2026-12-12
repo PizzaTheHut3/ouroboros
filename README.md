@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/ouroboros-logo.svg" alt="Ouroboros logo: a finned loop that fades from magenta to blue" width="200"></p>
+
 # Ouroboros
 
 Ouroboros is an offline fork of the [Hydra](https://hydra.ojack.xyz) live-coding video synth by Olivia Jack and

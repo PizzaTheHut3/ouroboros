@@ -27,7 +27,7 @@ Update that README too when a change affects how Ouroboros is used.
 ### 1. Offline: no CDN dependencies (`index.html`)
 - The Hydra engine loads from `/node_modules/hydra-synth/dist/hydra-synth.js` instead of `cdn.jsdelivr.net`.
 - p5.js loads from `/p5.min.js` (already in `public/`, v1.6.0) instead of cdnjs.
-- Still online-only, and harmless offline: the Google Fonts stylesheet, the favicon, translation files from
+- Still online-only, and harmless offline: the Google Fonts stylesheet, translation files from
   raw.githubusercontent.com, and the extension browser's list (`src/stores/extension-store.js`).
 
 ### 2. Canvas sizing (`src/views/Hydra.js`, `load()`)
@@ -709,6 +709,21 @@ Update that README too when a change affects how Ouroboros is used.
 - Verified: built site served from a `/ouroboros/` subfolder in headless Chromium: Hydra, extensions (`cube`, `text`,
   Shader Park bridge) load, `osc().out()` draws, shuffle runs a sketch and sets `?code=`.
 
+### 23. Logo (`docs/logo/`, `public/favicon.svg`, 2026-12-12)
+- An abstract ouroboros: a loop that tapers from a round, solid magenta head to a hairline tail that slips under it,
+  with curved fins on the outer edge that shrink toward the tail, coloured magenta → blue → light blue. Joel picked it
+  from several rounds of options (shape "s8-fins-fade", palette "g4-ocean"); no eye or mouth, on purpose.
+- Files: `ouroboros-logo.svg` (transparent, centred on the whole shape, works on light and dark; top of `README.md`),
+  `ouroboros-icon.svg` (on a #111 rounded square, copied to `public/favicon.svg`), `ouroboros-icon-512.png`, and
+  `ouroboros.ico` (16–256 px, PNG-in-ICO) for the Windows desktop shortcut (copied to the launcher folder, see the
+  README there).
+- Regenerate: `python3 docs/logo/source/make-logo.py c "g4-ocean+s8-fins-fade" > raw.svg`, then
+  `node docs/logo/source/center.js raw.svg ouroboros-logo.svg 0.96` and
+  `node docs/logo/source/center.js raw.svg ouroboros-icon.svg 0.78 "#111"` (needs Playwright, measures the bounding
+  box). `make-logo.py` also holds the other shape (`s`) and palette (`g`) options.
+- `index.html` and `public/display.html` use `favicon.svg` instead of Hydra's online favicon (relative path, so it
+  works offline and on GitHub Pages).
+
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly
   `server.fs.deny` bypasses (reading files outside the project) and launch-editor command injection on Windows.
@@ -781,7 +796,7 @@ Update that README too when a change affects how Ouroboros is used.
   in `normalizeSettings`); settings files `app: 'ouroboros'`, `ouroboros-settings-<date>.json`; code downloads
   (Ctrl+Shift+S) `ouroboros-….js`; recordings `ouroboros-<date>.mp4` in `Videos\Ouroboros`; the launcher's error
   dialogs; the desktop shortcut **Ouroboros.lnk** (`make-icon.ps1` removes the old `Hydra.lnk` only if it points at
-  `start-hydra.ps1`; the orange cat icon is unchanged).
+  `start-hydra.ps1`; since 2026-12-12 its icon is `ouroboros.ico`, the logo, see change 23).
 - **Kept for compatibility:** localStorage keys `hydraHome.*` (renaming would reset the user's settings); settings
   files with `app: 'hydra@home'` still load; recordings named `hydra-<date>.mp4` are looked up in the old
   `Videos\Hydra` folder (`server/recordings.js` `OLD_FOLDER`); window globals `hydraHome*`; `hydra@home` comment
