@@ -29,10 +29,11 @@
     /* same look as the editor: CodeMirror theme, font from syntax.css, 15px in from the edge */
     #display-code.CodeMirror {
       position: fixed;
-      top: 15px;
-      left: 15px;
-      right: 15px;
-      bottom: 15px;
+      /* code padding from the settings panel (--pad-*, src/lib/editor-settings.js) */
+      top: calc(15px + var(--pad-top, 0%));
+      left: calc(15px + var(--pad-left, 0%));
+      right: calc(15px + var(--pad-right, 0%));
+      bottom: calc(15px + var(--pad-bottom, 0%));
       width: auto;
       height: auto;
       padding: 4px 0;

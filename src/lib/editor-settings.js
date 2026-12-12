@@ -99,7 +99,7 @@ export const DEFAULTS = {
   colors: { ...PRESETS.ouroboros },
   font: 'monospace',
   fontSize: 18,
-  wrapHalf: false, // wrap code lines at the middle of the screen instead of the right edge
+  padding: null, // filled with PADDING_DEFAULTS below: where the code sits on the screen
   autocomplete: false, // suggest Hydra names while typing (src/lib/autocomplete.js)
   cursor: null, // filled with CURSOR_DEFAULTS below
 }
@@ -119,6 +119,45 @@ export const CURSOR_DEFAULTS = {
   lineHighlight: false, // tint the whole line the cursor is on
 }
 DEFAULTS.cursor = { ...CURSOR_DEFAULTS }
+
+// Code padding (the "code position" part of the editor page): space between the
+// screen's edges and the code, in % of the screen's width (left/right) or height
+// (top/bottom). Replaces the old "wrap lines halfway" switch (= right 50).
+// CodeMirror wraps lines at the right edge of its box, so right padding also
+// moves where long lines wrap.
+export const PADDING_SIDES = ['top', 'right', 'bottom', 'left']
+export const PADDING_MAX = 80 // %, for one side and for left + right (or top + bottom): keeps room for code
+export const PADDING_DEFAULTS = { top: 0, right: 0, bottom: 0, left: 0 }
+DEFAULTS.padding = { ...PADDING_DEFAULTS }
+export const PADDING_PRESETS = [
+  { label: 'full screen', value: { top: 0, right: 0, bottom: 0, left: 0 } },
+  { label: 'left half', value: { top: 0, right: 50, bottom: 0, left: 0 } },
+  { label: 'right half', value: { top: 0, right: 0, bottom: 0, left: 50 } },
+  { label: 'centre', value: { top: 10, right: 25, bottom: 10, left: 25 } },
+  { label: 'bottom', value: { top: 55, right: 0, bottom: 0, left: 0 } },
+]
+
+// Clamps one side so it and its opposite side never add up past PADDING_MAX.
+export function clampPadding (p, changedSide) {
+  const out = {}
+  const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+  PADDING_SIDES.forEach((k) => { out[k] = Math.min(PADDING_MAX, Math.max(0, Math.round(Number(p[k]) || 0))) })
+  const fix = (a) => {
+    const b = opposite[a]
+    if (out[a] + out[b] > PADDING_MAX) out[b] = PADDING_MAX - out[a]
+  }
+  if (changedSide) fix(changedSide)
+  else { fix('left'); fix('top') }
+  return out
+}
+
+function normalizePadding (p, wrapHalf) {
+  if (!p || typeof p !== 'object') {
+    // settings saved before padding existed: "wrap lines halfway" = right half empty
+    return wrapHalf === true ? { ...PADDING_DEFAULTS, right: 50 } : { ...PADDING_DEFAULTS }
+  }
+  return clampPadding(p)
+}
 
 // Mouse pointer options (also on the "cursor" page). Drawn as an SVG cursor with
 // a dark outline so it shows on any picture.
@@ -208,7 +247,7 @@ export function normalizeSettings (saved) {
   const s = { ...DEFAULTS, colors: { ...DEFAULTS.colors } }
   if (saved.colors) Object.keys(DEFAULTS.colors).forEach((k) => { if (isColor(saved.colors[k])) s.colors[k] = saved.colors[k] })
   s.highlight = saved.highlight !== false
-  s.wrapHalf = saved.wrapHalf === true
+  s.padding = normalizePadding(saved.padding, saved.wrapHalf)
   s.autocomplete = saved.autocomplete === true
   s.preset = typeof saved.preset === 'string' ? saved.preset : DEFAULTS.preset
   if (s.preset === 'hydra@home') s.preset = 'ouroboros' // the default preset's name before the rename
@@ -232,7 +271,9 @@ export function applySettings (s, doc = document) {
   root.style.setProperty('--code-font', s.font)
   root.style.setProperty('--code-size', s.fontSize + 'px')
   root.classList.toggle('syntax-off', !s.highlight)
-  root.classList.toggle('wrap-half', !!s.wrapHalf)
+  // code padding (public/css/syntax.css)
+  const pad = s.padding || PADDING_DEFAULTS
+  PADDING_SIDES.forEach((k) => root.style.setProperty('--pad-' + k, (pad[k] || 0) + '%'))
   // cursor (public/css/cursor.css)
   const c = s.cursor || CURSOR_DEFAULTS
   root.style.setProperty('--cur-color', c.invert ? '#ffffff' : c.color)

@@ -607,3 +607,43 @@ html.cur-underline .cur-preview-cursor { width: 100%; }
 .set-media-file.copied { background: #333; color: #ffcc66; }
 .set-media-kind { flex: none; width: 26px; color: #888; }
 .set-media-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* code position (padding): a small picture of the screen with the code box in it */
+.set-pad-preview {
+  position: relative;
+  width: 100%;
+  max-height: 220px;
+  aspect-ratio: 16 / 9;
+  margin: 4px 0 10px;
+  border: 1px solid #555;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255, 0, 140, 0.35), transparent 55%),
+    radial-gradient(circle at 75% 65%, rgba(0, 170, 255, 0.35), transparent 55%),
+    #111;
+  overflow: hidden;
+}
+.set-pad-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed #ffcc66;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px 4px;
+  overflow: hidden;
+  font-family: var(--code-font);
+  font-size: 9px;
+  line-height: 1.35;
+  color: #ddd;
+  transition: top 0.12s, right 0.12s, bottom 0.12s, left 0.12s;
+}
+.set-pad-line { white-space: pre; }
+.set-pad-presets { flex-wrap: wrap; gap: 4px; }
+.set-row .set-button.set-pad-preset {
+  flex: 1 1 auto;
+  width: auto;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.set-button.set-pad-preset.on { border-color: #ffcc66; color: #ffcc66; }
+@media (prefers-reduced-motion: reduce) {
+  .set-pad-box { transition: none; }
+}

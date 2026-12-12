@@ -33,14 +33,15 @@
   font-family: var(--code-font);
 }
 
-/* "wrap lines halfway across the screen": the editor ends at the middle of the
-   window (it starts 15px in), so CodeMirror's line wrapping breaks lines there.
-   The display window's code overlay stops at its middle too. */
-.wrap-half .cm-s-tomorrow-night-eighties.CodeMirror {
-  width: calc(50vw - 15px);
-}
-.wrap-half #display-code.CodeMirror {
-  right: 50%;
+/* Code padding (settings > editor > code position; --pad-* from applySettings,
+   in % of the screen). The editor's box starts 15px in (its wrapper's padding),
+   so the defaults (0) give the stock size. CodeMirror wraps lines at the right
+   edge of its box. The display window's code overlay uses the same variables (display.html). */
+#editor-container .cm-s-tomorrow-night-eighties.CodeMirror {
+  top: calc(15px + var(--pad-top, 0%));
+  left: calc(15px + var(--pad-left, 0%));
+  width: calc(100% - 60px - var(--pad-left, 0%) - var(--pad-right, 0%));
+  height: calc(100% - var(--pad-top, 0%) - var(--pad-bottom, 0%));
 }
 
 /* plain text (and everything while highlighting is off) */
