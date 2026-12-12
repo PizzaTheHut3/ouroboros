@@ -243,8 +243,8 @@ Update that README too when a change affects how Ouroboros is used.
 - The loader's `install()` still deletes an output's own `tick` before installing a patch, so a sketch that imports
   Shader Park's stock bridge itself (it replaces `output.tick` to clear each frame) stops clearing once a normal
   patch replaces it.
-- The 16 shuffle sketches that use Shader Park all `await import()` it from unpkg.com themselves, so they behave as
-  before: they run online (including GitHub Pages) and stop with an error offline. Don't re-add it without asking.
+- The 16 shuffle sketches that used Shader Park (they `await import()`ed it from unpkg.com) were moved to
+  `my-sketches-removed.json` (change 6), so shuffle and slideshow no longer play them. Don't re-add it without asking.
 
 ### 5. Function reference panel
 - Files: `src/views/Reference.js`, `src/views/reference-data.js`, `public/css/reference.css`.
@@ -276,7 +276,7 @@ Update that README too when a change affects how Ouroboros is used.
 - The shuffle button (`gallery:showExample`) loads a random sketch from `public/my-sketches.json`, never the same one twice
   in a row. It runs the sketch, sets the editor text and puts `?code=` in the URL.
   - Restores `+` in the base64 if URL parsing turned it into a space.
-- `my-sketches.json` holds 171 Hydra share links the user posted in a Discord channel, from 2026-07-22 to
+- `my-sketches.json` holds 155 Hydra share links the user posted in a Discord channel, from 2026-07-22 to
   2026-11-20. Entry shape: `{ posted, discordMessage, link, chaos, chaosStats }`; the app uses `link` and `chaos`.
 - **Git:** the copies of `my-sketches.json` and `my-sketches-removed.json` committed to the GitHub repo have no
   `discordMessage` ids and a generic `source` (the user's choice, 2026-12-07). The local files keep them, and both
@@ -289,6 +289,10 @@ Update that README too when a change affects how Ouroboros is used.
 - 2026-12-04: 15 of the original 186 were removed at the user's request and moved to `public/my-sketches-removed.json`
   (each with `originalIndex` and `reason`): 5 too big to load, 3 never finished loading, 4 over 5 s to load, 3 using
   GIFs or images from other sites. Audit details: `hydra@home/sketch-audit.md`. Shuffle only reads `my-sketches.json`.
+- 2026-12-12: the 16 sketches that use Shader Park (they imported it from unpkg) were moved there too, at the user's
+  request when Shader Park was removed (change 4b): original indices 27-32, 51, 52, 54, 56, 60, 150, 159, 161-163,
+  reason "uses Shader Park". 171 → 155 in shuffle and slideshow. (Counts of "171" elsewhere in this file are from
+  before.)
 
 ### 7. Background shader compile (`src/lib/background-compile.js`, hooked in `Hydra.js`)
 - Upstream compiles inside `.out()`, which blocks the page until the GPU driver finishes. Big patches froze the editor
@@ -723,7 +727,7 @@ Update that README too when a change affects how Ouroboros is used.
   Chrome's file (untrimmed, countdown included, not re-encoded).
 - Works there as at home: everything in the editor, extensions, shuffle/slideshow (committed `my-sketches.json`,
   without Discord details), settings (saved per browser), media folder (folders on that computer, Chrome/Edge).
-  Needs the internet: the site itself, plus what already did (fonts, the shuffle sketches that import Shader Park from unpkg).
+  Needs the internet: the site itself, plus what already did (fonts).
 - The site is public, like the repo. Instagram code never goes to the repo, so never to the site either.
 - One-time setting (can't be done from a cloud session): repo Settings > Pages > Source = **GitHub Actions**.
 - Verified: built site served from a `/ouroboros/` subfolder in headless Chromium: Hydra, extensions (`cube`, `text`)
@@ -814,8 +818,6 @@ Update that README too when a change affects how Ouroboros is used.
 - **Shuffle leaks `update`:** `hush()` doesn't reset `update` (or `speed`/`bpm`), so a sketch's `update = ...` keeps
   running into the next shuffled sketch (seen with the "work it / harder" text sketch). The slideshow already resets
   them before each sketch (change 14); the shuffle button (`gallery:showExample` without an index) doesn't.
-- Online-only sketches: 16 Shader Park sketches `await import()` shader-park-core from unpkg.com (Shader Park is no
-  longer built in, change 4b); offline the import throws and stops the sketch.
 
 ## Sketch audit and data (`%USERPROFILE%\Documents\claude projects\hydra@home\`)
 - `sketch-audit.md`: the full audit of the original 186 shuffle sketches (2026-12-04), causes, the user's decisions,
