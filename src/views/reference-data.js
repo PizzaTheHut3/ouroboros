@@ -295,19 +295,6 @@ export const EXTRA_SECTIONS = [
     ]
   },
   {
-    title: 'Shader Park',
-    standard: false,
-    about: 'Shader Park (Peter Whidden, Torin Blankensmith and contributors; Hydra bridge by emptyflash): describe 3D shapes in JavaScript and render them as a Hydra source. The code inside the function is Shader Park, not Hydra. Shader Park shaders are big, so they load in the background with the loading box.',
-    entries: [
-      { name: 'sculptToHydraRenderer', signature: 'sculptToHydraRenderer(() => { sphere(0.5) }).out(o0)', blurb: 'Renders a Shader Park sculpture into an output. Use it like a source chain that ends in .out(); other patches can then read it with src(o0).',
-        inputs: [['sculpt', 'a function (or string) of Shader Park code'], ['uniforms', 'optional extra values, e.g. { opacity: 0.8 }']] },
-      { name: 'shapes', signature: 'sphere(r)  box(x, y, z)  torus(r1, r2)  cylinder(r, h)', blurb: 'Basic 3D shapes, used inside the sculpt function.', inputs: [] },
-      { name: 'space', signature: 'rotateX(a)  rotateY(a)  rotateZ(a)  displace(x, y, z)  mirrorN(n, r)', blurb: 'Move, turn and repeat everything drawn after them.', inputs: [] },
-      { name: 'surface', signature: 'color(r, g, b)  shine(x)  metal(x)  normal  getSpace()  noise(v)', blurb: 'Coloring and material, plus values for the current point in space.', inputs: [] },
-      { name: 'combine', signature: 'union()  difference()  intersect()  blend(amount)', blurb: 'How the next shapes combine with the previous ones.', inputs: [] }
-    ]
-  },
-  {
     title: 'External sources',
     standard: true,
     about: 'Bring outside media into s0–s3, then draw it with src(s0).',

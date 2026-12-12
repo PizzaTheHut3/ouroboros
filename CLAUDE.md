@@ -229,25 +229,22 @@ Update that README too when a change affects how Ouroboros is used.
 - The globals are wrapped (`window.X` and `hydra.synth.X`): a chain as the first input throws a clear message, because
   Hydra would inline the chain's GLSL where a sampler is expected and fail with a GLSL error. Send chains to an output.
 - Limit: one shape per call, no shared depth buffer, so layered shapes don't hide each other by depth.
-- Shader Park's own `sphere`/`torus`/`cylinder` inside sculpt functions are unaffected (its eval scope shadows the
-  globals); checked with `sculptToHydraRenderer(() => { torus(0.4, 0.15); sphere(0.2) })`. None of the 171 shuffle
-  sketches use these names outside Shader Park.
+- None of the 171 shuffle sketches use these names outside Shader Park code (which runs in its own scope).
 - Reference panel: blurbs and origin tag `3d` in `reference-data.js` (inputs come live from `glslTransforms`).
 - Verified (headless Chromium, SwiftShader): all five render; functions and arrays as inputs; `.layer()`, `.scrollX()`,
   feedback (`cube(o0)` into `src(o0)` chain); the chain error shows in the editor's bottom line.
 
-### 4b. Shader Park (`src/lib/vendor/shader-park-core.esm.js`, `setupShaderPark()` in `Hydra.js`)
-- shader-park-core **0.2.8**, unmodified, Apache-2.0 (see `shader-park-core.NOTICE.txt` beside it). It's a self-contained
-  2.8 MB ES module, statically imported by `Hydra.js`, so it's ready before any sketch runs.
-- Reviewed: its `eval` runs the user's sculpt code (that's how it works). Its `fetch` calls belong to bundled three.js
-  file loaders the Hydra bridge doesn't use. Its URLs are all in comments.
-- The global `sculptToHydraRenderer(fn, uniforms)` is a hydra@home wrapper:
-  - The stock bridge's `.out()` compiles immediately (blocking) and permanently replaces `output.tick` to clear each frame.
-  - The wrapper calls the stock `.out()` on a stand-in output to capture its render passes, then queues them with
-    `loader.outPasses(output, passes, { clearEachFrame: true })`.
-  - The loader's `install()` removes any own `output.tick` before installing a patch, and adds the clearing tick only
-    for `clearEachFrame` jobs. So the clearing stops when a normal patch replaces the Shader Park one, and feedback
-    (`src(o0)`) works again.
+### 4b. Shader Park: removed (2026-12-12, Joel's ask: "it doesn't match the rest of Ouroboros")
+- It was built in as shader-park-core 0.2.8 (`src/lib/vendor/`, 2.8 MB) with a global `sculptToHydraRenderer`
+  wrapper (`setupShaderPark()` in `Hydra.js`) that sent its passes through the background loader. All of that is gone:
+  the vendor files, the wrapper, the loader's `outPasses`/`clearEachFrame`, the reference panel's "Shader Park"
+  section, its autocomplete entry and highlighting name, and the README credit. The built app's main bundle went
+  from about 3.8 MB to 1.0 MB.
+- The loader's `install()` still deletes an output's own `tick` before installing a patch, so a sketch that imports
+  Shader Park's stock bridge itself (it replaces `output.tick` to clear each frame) stops clearing once a normal
+  patch replaces it.
+- The 16 shuffle sketches that use Shader Park all `await import()` it from unpkg.com themselves, so they behave as
+  before: they run online (including GitHub Pages) and stop with an error offline. Don't re-add it without asking.
 
 ### 5. Function reference panel
 - Files: `src/views/Reference.js`, `src/views/reference-data.js`, `public/css/reference.css`.
@@ -726,11 +723,11 @@ Update that README too when a change affects how Ouroboros is used.
   Chrome's file (untrimmed, countdown included, not re-encoded).
 - Works there as at home: everything in the editor, extensions, shuffle/slideshow (committed `my-sketches.json`,
   without Discord details), settings (saved per browser), media folder (folders on that computer, Chrome/Edge).
-  Needs the internet: the site itself, plus what already did (fonts, unpkg Shader Park sketches).
+  Needs the internet: the site itself, plus what already did (fonts, the shuffle sketches that import Shader Park from unpkg).
 - The site is public, like the repo. Instagram code never goes to the repo, so never to the site either.
 - One-time setting (can't be done from a cloud session): repo Settings > Pages > Source = **GitHub Actions**.
-- Verified: built site served from a `/ouroboros/` subfolder in headless Chromium: Hydra, extensions (`cube`, `text`,
-  Shader Park bridge) load, `osc().out()` draws, shuffle runs a sketch and sets `?code=`.
+- Verified: built site served from a `/ouroboros/` subfolder in headless Chromium: Hydra, extensions (`cube`, `text`)
+  load, `osc().out()` draws, shuffle runs a sketch and sets `?code=`.
 
 ### 23. Logo (`docs/logo/`, `public/favicon.svg`, 2026-12-12)
 - An abstract ouroboros: a loop that tapers from a round, solid magenta head to a hairline tail that slips under it,
@@ -817,8 +814,8 @@ Update that README too when a change affects how Ouroboros is used.
 - **Shuffle leaks `update`:** `hush()` doesn't reset `update` (or `speed`/`bpm`), so a sketch's `update = ...` keeps
   running into the next shuffled sketch (seen with the "work it / harder" text sketch). The slideshow already resets
   them before each sketch (change 14); the shuffle button (`gallery:showExample` without an index) doesn't.
-- Online-only sketches: 16 Shader Park sketches `await import()` shader-park-core from unpkg.com (it's already built
-  in, change 4b); offline the import throws and stops the sketch. Online they replace the local non-blocking wrapper.
+- Online-only sketches: 16 Shader Park sketches `await import()` shader-park-core from unpkg.com (Shader Park is no
+  longer built in, change 4b); offline the import throws and stops the sketch.
 
 ## Sketch audit and data (`%USERPROFILE%\Documents\claude projects\hydra@home\`)
 - `sketch-audit.md`: the full audit of the original 186 shuffle sketches (2026-12-04), causes, the user's decisions,
@@ -826,7 +823,7 @@ Update that README too when a change affects how Ouroboros is used.
 - `chaos/chaos-measurements.json` and `chaos/chaos-levels.json`: raw noise/motion measurements behind the `chaos`
   ratings in `my-sketches.json` (change 14).
 - Sharing (asked about 2026-12-05; now a private GitHub repo, see "Git and GitHub"). Licences: Hydra and Thomas
-  Jourdan's libs are AGPL-3.0, Shader Park Apache-2.0 (NOTICE included). geikha's hyper-hydra
+  Jourdan's libs are AGPL-3.0 (Shader Park, Apache-2.0, was bundled until 2026-12-12). geikha's hyper-hydra
   (github.com/geikha/hyper-hydra) is **GPL-3.0** for the whole repo (its `LICENSE` file, checked 2026-12-07); the
   files themselves (`hydra-outputs`, `hydra-text`, `hydra-wrap`, `hydra-fractals`, and the unused `hydra-blend`)
   have no headers of their own. GPL-3.0 and AGPL-3.0 explicitly allow being combined (section 13 of each), so

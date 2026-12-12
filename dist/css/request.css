@@ -1,0 +1,53 @@
+/* Ouroboros: request panel (src/views/RequestPanel.js), opened by the toolbar's
+   ticket button. Reuses the settings panel's classes (settings.css) for the
+   header, headings, inputs, switches and buttons; this file places the panel. */
+
+#request-panel {
+  position: fixed;
+  top: 52px;
+  right: 16px;
+  z-index: 95;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #000;
+  border: 1px solid #fff;
+  color: #fff;
+  font-family: 'Chivo', sans-serif;
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms, right var(--ref-speed, 280ms) var(--ref-ease, ease);
+}
+
+#request-panel.open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 150ms ease, transform 150ms ease, visibility 0s, right var(--ref-speed, 280ms) var(--ref-ease, ease);
+}
+
+body.reference-open #request-panel { right: calc(var(--ref-width) + 16px); }
+
+@media (prefers-reduced-motion: reduce) {
+  #request-panel { transition: none !important; }
+}
+
+.req-kinds { display: flex; gap: 6px; }
+.req-kinds .set-button { flex: 1; margin: 0; padding: 4px 2px; }
+.req-kind.on { border-color: #ffcc66; color: #ffcc66; }
+
+#request-panel .set-text { display: block; width: 100%; box-sizing: border-box; }
+.req-desc { resize: vertical; min-height: 90px; font-family: monospace; line-height: 1.4; }
+
+.req-actions { margin-top: 14px; }
+.req-status { min-height: 0; }
+.req-status:empty { display: none; }
+.req-status.error { color: #ff6b6b; }
+.req-link { color: #ffcc66; }
