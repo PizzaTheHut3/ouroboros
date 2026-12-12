@@ -120,6 +120,7 @@ export default class HydraCanvas extends Component {
     window.hydraHomeLoader = this.loader // used by hydra-iterate's array inputs
     this.setupGridRender()
     this.matchOnlineShift()
+    this.addModulateDirection()
     this.setupLazyAudio()
     // Record stock Hydra's functions before any extension adds or replaces some.
     // The function reference panel uses this for its "show extras" toggle.
@@ -259,6 +260,26 @@ export default class HydraCanvas extends Component {
    c2.b += fract(b);
    c2.a += fract(a);
    return vec4(c2.rgba);`
+    })
+  }
+
+  // Local change: modulate(texture, amount = 0.1, direction = 0). The third input turns
+  // the displacement by `direction` radians (counter-clockwise on screen). Stock modulate
+  // pushes each pixel by the texture's (r, g) * amount; here that vector is rotated
+  // first. direction 0 gives exactly the stock result (cos 0 = 1, sin 0 = 0), so old
+  // patches are unchanged. Like any input it takes numbers, functions and arrays.
+  addModulateDirection() {
+    this.hydra.synth.setFunction({
+      name: 'modulate',
+      type: 'combineCoord',
+      inputs: [
+        { type: 'float', name: 'amount', default: 0.1 },
+        { type: 'float', name: 'direction', default: 0 }
+      ],
+      glsl: `   vec2 d = _c0.xy * amount;
+   float c = cos(direction);
+   float s = sin(direction);
+   return _st + vec2(c * d.x - s * d.y, s * d.x + c * d.y);`
     })
   }
 

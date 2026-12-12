@@ -724,6 +724,19 @@ Update that README too when a change affects how Ouroboros is used.
 - `index.html` and `public/display.html` use `favicon.svg` instead of Hydra's online favicon (relative path, so it
   works offline and on GitHub Pages).
 
+### 24. `modulate()` takes a direction (`addModulateDirection()` in `src/views/Hydra.js`, 2026-12-12)
+- `modulate(texture, amount = 0.1, direction = 0)`: the third input turns the displacement vector (the texture's
+  (r, g) × amount) by `direction` radians, counter-clockwise. `Math.PI` pushes the opposite way. Numbers, functions
+  and arrays all work, as with any input.
+- Installed with `setFunction` right after `matchOnlineShift()`, before `hydraStandardFunctions` is recorded, so it
+  still counts as stock in the reference panel; origin tag "changed by ouroboros" and an extended blurb in
+  `reference-data.js`.
+- direction 0 is exactly stock (cos 0 = 1, sin 0 = 0), so existing patches are unchanged.
+- Verified (headless Chromium): `modulate(noise(3), .3)` and `modulate(noise(3), .3, 0)` pixel-identical to the stock
+  GLSL; `modulate(solid(1,0,0), .25, PI/2)` = `modulate(solid(0,1,0), .25)` and `modulate(solid(1,0,0), .25, PI)` =
+  `modulate(solid(1,0,0), -.25)`, both pixel-exact; a function and an array as direction render.
+- Online Hydra has no third input: a sketch that uses it runs there with the direction ignored.
+
 ## Known issues (found, not fixed: waiting on the user)
 - **Vite 4.4.4 is out of date** (code audit, 2026-12-11): `npm audit` lists 22 advisories for it, mostly
   `server.fs.deny` bypasses (reading files outside the project) and launch-editor command injection on Windows.
