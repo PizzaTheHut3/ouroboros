@@ -44,7 +44,7 @@ export default function toolbar(state, emit) {
         ${show('shuffle') ? icon("shuffle", `fa-random`, t('toolbar.shuffle'), 'gallery:showExample') : ''}
         ${show('slideshow', state.slideshow && state.slideshow.playing) ? icon("slideshow", "fa-images" + (state.slideshow && state.slideshow.playing ? ' icon-on' : ''), state.slideshow && state.slideshow.playing ? 'stop slideshow (Esc)' : 'start slideshow of your sketches', 'slideshow: toggle') : ''}
         ${show('mutator') ? icon("mutator", `fa-dice ${hidden}`, t('toolbar.random'), 'editor: randomize') : ''}
-        ${state.serverURL === null || !show('share') ? '' : icon("share", `fa-upload ${hidden}`, t('toolbar.upload'), 'gallery:shareSketch')}
+        ${'' /* Ouroboros: the "share to gallery" button was removed at Joel's request (2026-12-12) */}
         ${show('record', state.recorder && ['countdown', 'recording'].includes(state.recorder.phase)) ? recordIcon(state, icon) : ''}
         ${show('display', state.displayOpen) ? icon("display", "fa-tv" + (state.displayOpen ? ' icon-on' : ''), state.displayOpen ? 'close display window' : 'open display window', 'display: toggle') : ''}
         ${state.displayOpen ? icon("display-code", "fa-code" + (state.displayShowCode ? ' icon-on' : ' icon-off'), state.displayShowCode ? 'hide code on display' : 'show code on display', 'display: toggle code') : ''}
