@@ -376,7 +376,19 @@ Update that README too when a change affects how Ouroboros is used.
   next frame after a CodeMirror `changes` or `cursorActivity` event; scrolls to keep the cursor line on screen when
   the code is taller than the display.
 
-### 11. Record button: 30 s vertical MP4 with system audio (`src/lib/recorder.js`, `server/recordings.js`)
+### 11. Record button: MP4 with system audio, length/sound/size chosen first (`src/lib/recorder.js`, `server/recordings.js`)
+- **Choices before recording** (2026-12-12, GitHub issue 8; `src/lib/recording-options.js`): the record button opens a
+  panel (`#recorder-setup`, phase `setup`, in `recorder-view.js`) with length (chips 10 s–2 min plus a number field,
+  1–180 s), sound (computer's sound / no sound: then no share dialog at all) and size (9:16 1080×1920, 4:5 1080×1350,
+  1:1 1080×1080, 16:9 1920×1080, 16:9 1280×720, 4:3 1440×1080, "same as the window" = its shape with the longest side
+  1920, custom 128–2160 per side). Sides are rounded to even (H.264 yuv420p). **start recording** (or Enter in a
+  number field) starts; the record button again, cancel or Esc closes it. Saved in localStorage
+  `hydraHome.recordingOptions`; the defaults are the old behaviour (30 s, sound, 1080×1920). Not in the settings file.
+  Store events `recorder: options | start | close setup`. Sizes in messages (fps note, warnings, server freeze
+  warning via `?width=&height=`) name the chosen size. The server's length cap went from 60 to 180 s.
+  `hydraHomeRecorder.startForTest(options)` takes the same options. Verified (headless Chromium): defaults shown,
+  choices saved, custom 1001×5000 → 1002×2160; 4 s 1280×720 no sound → ffprobe 1280×720, 4.000 s, 60 fps; 3 s
+  1920×1080 and 1080×1920 the same; choosing sound still asks to share (the headless browser refuses: "Not supported").
 - Toolbar red dot (`recorder: toggle`): start; during the countdown it cancels; while recording it stops early and keeps
   the clip. State in `src/stores/recorder-store.js` (`state.recorder` = the recorder's status object); UI in
   `src/views/recorder-view.js` (plain function view in `main.js`), `public/css/recorder.css`. Body class `recording`

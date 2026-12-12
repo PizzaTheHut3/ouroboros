@@ -5,7 +5,8 @@ function recordIcon (state, icon) {
     const phase = state.recorder && state.recorder.phase
     if (phase === 'recording') return icon("record", "fa-stop recording", 'stop recording (keeps what was recorded)', 'recorder: toggle')
     if (phase === 'countdown') return icon("record", "fa-stop recording", 'cancel recording', 'recorder: toggle')
-    return icon("record", "fa-circle", "record 30 s with your computer's sound (1080x1920 MP4)", 'recorder: toggle')
+    if (phase === 'setup') return icon("record", "fa-circle", 'close the recording options', 'recorder: toggle')
+    return icon("record", "fa-circle", "record a video (choose length, sound and size first)", 'recorder: toggle')
 }
 
 export default function toolbar(state, emit) {
@@ -45,7 +46,7 @@ export default function toolbar(state, emit) {
         ${show('slideshow', state.slideshow && state.slideshow.playing) ? icon("slideshow", "fa-images" + (state.slideshow && state.slideshow.playing ? ' icon-on' : ''), state.slideshow && state.slideshow.playing ? 'stop slideshow (Esc)' : 'start slideshow of your sketches', 'slideshow: toggle') : ''}
         ${show('mutator') ? icon("mutator", `fa-dice ${hidden}`, t('toolbar.random'), 'editor: randomize') : ''}
         ${'' /* Ouroboros: the "share to gallery" button was removed at Joel's request (2026-12-12) */}
-        ${show('record', state.recorder && ['countdown', 'recording'].includes(state.recorder.phase)) ? recordIcon(state, icon) : ''}
+        ${show('record', state.recorder && ['setup', 'countdown', 'recording'].includes(state.recorder.phase)) ? recordIcon(state, icon) : ''}
         ${show('display', state.displayOpen) ? icon("display", "fa-tv" + (state.displayOpen ? ' icon-on' : ''), state.displayOpen ? 'close display window' : 'open display window', 'display: toggle') : ''}
         ${state.displayOpen ? icon("display-code", "fa-code" + (state.displayShowCode ? ' icon-on' : ' icon-off'), state.displayShowCode ? 'hide code on display' : 'show code on display', 'display: toggle code') : ''}
         ${icon("settings", "fa-cog" + (state.showSettings ? ' icon-on' : ''), state.showSettings ? 'close settings' : 'settings: editor, slideshow, toolbar', 'ui: toggle settings')}

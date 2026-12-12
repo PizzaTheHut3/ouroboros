@@ -17,7 +17,7 @@ export const TOOLBAR_BUTTONS = [
   { id: 'shuffle', icon: 'fa-random', label: 'random sketch from your list' },
   { id: 'slideshow', icon: 'fa-images', label: 'slideshow' },
   { id: 'mutator', icon: 'fa-dice', label: 'make random change', hiddenByDefault: true },
-  { id: 'record', icon: 'fa-circle', label: 'record 30 s video' },
+  { id: 'record', icon: 'fa-circle', label: 'record a video' },
   { id: 'display', icon: 'fa-tv', label: 'display window (and its code button)' },
   { id: 'reference', icon: 'fa-book', label: 'function reference' },
   { id: 'info', icon: 'fa-question-circle', label: 'show info window', hiddenByDefault: true },
