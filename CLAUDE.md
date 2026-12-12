@@ -239,7 +239,7 @@ Update that README too when a change affects how Ouroboros is used.
   wrapper (`setupShaderPark()` in `Hydra.js`) that sent its passes through the background loader. All of that is gone:
   the vendor files, the wrapper, the loader's `outPasses`/`clearEachFrame`, the reference panel's "Shader Park"
   section, its autocomplete entry and highlighting name, and the README credit. The built app's main bundle went
-  from about 3.8 MB to 1.0 MB.
+  from 1.62 MB to 1.04 MB (minified).
 - The loader's `install()` still deletes an output's own `tick` before installing a patch, so a sketch that imports
   Shader Park's stock bridge itself (it replaces `output.tick` to clear each frame) stops clearing once a normal
   patch replaces it.
