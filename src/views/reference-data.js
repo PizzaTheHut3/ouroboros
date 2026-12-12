@@ -44,7 +44,8 @@ export const ORIGIN = {
   // stock functions that a library replaces (still standard names)
   scroll: 'changed by hydra-wrap', scrollX: 'changed by hydra-wrap', scrollY: 'changed by hydra-wrap',
   modulateScrollX: 'changed by hydra-wrap', modulateScrollY: 'changed by hydra-wrap',
-  src: 'changed by hydra-wrap', prev: 'changed by hydra-wrap', wrap: 'hydra-wrap'
+  src: 'changed by hydra-wrap', prev: 'changed by hydra-wrap', wrap: 'hydra-wrap',
+  modulate: 'changed by ouroboros'
 }
 
 export const BLURBS = {
@@ -98,7 +99,7 @@ export const BLURBS = {
   mask: 'Uses the brightness of another source as transparency.',
 
   // ---- modulate
-  modulate: 'Displaces the image using the colors of another source.',
+  modulate: 'Displaces the image using the colors of another source. direction (radians) turns the push: 0 is stock, Math.PI pushes the opposite way.',
   modulateScale: 'Zooms the image by different amounts depending on another source.',
   modulatePixelate: 'Pixelates the image by different amounts depending on another source.',
   modulateRotate: 'Rotates the image by different amounts depending on another source.',
