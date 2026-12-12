@@ -796,7 +796,7 @@ Update that README too when a change affects how Ouroboros is used.
   in `normalizeSettings`); settings files `app: 'ouroboros'`, `ouroboros-settings-<date>.json`; code downloads
   (Ctrl+Shift+S) `ouroboros-….js`; recordings `ouroboros-<date>.mp4` in `Videos\Ouroboros`; the launcher's error
   dialogs; the desktop shortcut **Ouroboros.lnk** (`make-icon.ps1` removes the old `Hydra.lnk` only if it points at
-  `start-hydra.ps1`; the orange cat icon is unchanged).
+  `start-hydra.ps1`; since 2026-12-12 its icon is `ouroboros.ico`, the logo, see change 23).
 - **Kept for compatibility:** localStorage keys `hydraHome.*` (renaming would reset the user's settings); settings
   files with `app: 'hydra@home'` still load; recordings named `hydra-<date>.mp4` are looked up in the old
   `Videos\Hydra` folder (`server/recordings.js` `OLD_FOLDER`); window globals `hydraHome*`; `hydra@home` comment
