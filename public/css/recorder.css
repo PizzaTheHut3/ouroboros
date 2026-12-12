@@ -1,6 +1,6 @@
 /* hydra@home: record button (src/views/recorder-view.js) */
 
-/* while recording (and the countdown) Hydra renders 1080x1920: show it letterboxed */
+/* while recording (and the countdown) Hydra renders at the chosen size: show it letterboxed */
 body.recording #hydra-canvas {
   object-fit: contain;
 }
@@ -97,12 +97,87 @@ body.recording #hydra-canvas {
 #recorder-result video {
   height: min(60vh, 480px);
   aspect-ratio: 9 / 16;
+  max-width: 60vw;
   background: #000;
 }
-.rec-info { display: flex; flex-direction: column; gap: 8px; max-width: 280px; }
+.rec-info { display: flex; flex-direction: column; gap: 8px; max-width: 280px; min-width: 200px; flex: 0 1 auto; }
+#recorder-result video { flex: none; align-self: flex-start; }
 .rec-title { font-weight: bold; word-break: break-all; }
 .rec-path { color: #aaa; word-break: break-all; }
 .rec-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 
 #record-icon { color: #e44; }
 #record-icon:hover { color: #f88; }
+
+/* the choices before recording (issue 8): length, sound, size */
+#recorder-setup {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 96;
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid #fff;
+  color: #fff;
+  font: 13px monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#recorder-setup button {
+  font: 12px monospace;
+  background: #000;
+  color: #fff;
+  border: 1px solid #777;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+#recorder-setup button:hover { border-color: #fff; }
+#recorder-setup button.active { background: #fff; color: #000; border-color: #fff; }
+.rec-setup-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+.rec-row-label { color: #aaa; margin-top: 6px; }
+.rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rec-inline { display: inline-flex; align-items: center; gap: 4px; }
+.rec-number {
+  width: 64px;
+  font: 12px monospace;
+  background: #000;
+  color: #fff;
+  border: 1px solid #777;
+  padding: 2px 4px;
+}
+.rec-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#recorder-setup .rec-size {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+  padding: 5px 8px;
+}
+.rec-size-dims { color: #999; font-size: 11px; }
+#recorder-setup .rec-size.active .rec-size-dims { color: #333; }
+.rec-size-note { font-size: 11px; }
+.rec-hint { color: #999; font-size: 11px; }
+.rec-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  min-height: 60px;
+}
+.rec-shape {
+  flex: none;
+  border: 1px solid #fff;
+  background: repeating-linear-gradient(45deg, #222 0 4px, #111 4px 8px);
+}
+#recorder-setup .rec-buttons { margin-top: 8px; }
+#recorder-setup .rec-start { border-color: #e44; color: #f66; }
+#recorder-setup .rec-start:hover { background: #e44; color: #fff; }
+.rec-nosound { color: #aaa; }

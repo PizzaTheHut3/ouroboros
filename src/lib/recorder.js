@@ -1,7 +1,9 @@
-// hydra@home: record 30 s of the piece with the computer's sound, as a vertical
-// 1080x1920 MP4.
+// hydra@home: record the piece as an MP4. The record button first opens a small
+// panel of choices (lib/recording-options.js, GitHub issue 8): length (1-180 s),
+// the computer's sound or none, and the size / shape. The defaults are the original
+// behaviour: 30 s with the computer's sound, vertical 1080x1920.
 //
-// - Picture: from the countdown on, Hydra renders at exactly 1080x1920
+// - Picture: from the countdown on, Hydra renders at exactly the chosen size
 //   (window.hydraHomeSetRenderSize). After each Hydra frame the canvas is copied into
 //   a 2D canvas whose captureStream() is recorded by MediaRecorder (Chrome encodes
 //   H.264 + AAC MP4 with the GPU; WebCodecs' encoder was far too slow at this size).
@@ -14,20 +16,18 @@
 // - Sound: Chrome's screen-share dialog with "Also share system audio". Only the
 //   audio track is kept; the stream is reused, so Chrome asks once per session.
 // - The recorder starts with the countdown, so the encoder is warmed up (its first
-//   second used to stutter). The server (server/recordings.js) cuts exactly the 30 s
+//   second used to stutter). The server (server/recordings.js) cuts exactly the time
 //   after the countdown and re-encodes with ffmpeg: H.264 High, steady 60 fps, AAC.
 // - Adaptive frame rate (lib/adaptive-fps.js): each frame waits for the GPU to finish
-//   and is timed; patches too heavy for 60 fps at 1080x1920 are drawn at 30 or 20 fps
+//   and is timed; patches too heavy for 60 fps at the chosen size are drawn at 30 or 20 fps
 //   (display.setFrameCap) instead of falling behind and stalling. The rates used are
 //   logged and reported with the result. The display window's preview is made lighter
 //   while recording (display.setLightPreview).
 
 import { createFrameRateController, describeFrameRates } from './adaptive-fps.js'
 import { createGpuFrameTimer } from './gpu-frame-timer.js'
+import { loadOptions, saveOptions, normalizeOptions, resolveSize } from './recording-options.js'
 
-const WIDTH = 1080
-const HEIGHT = 1920
-const SECONDS = 30
 const COUNTDOWN = 3
 const MIME_TYPES = [
   'video/mp4;codecs=avc1.64002A,mp4a.40.2',
@@ -36,7 +36,8 @@ const MIME_TYPES = [
 ]
 
 export function setupRecorder ({ display, onChange }) {
-  let status = { phase: 'idle' } // idle | asking | countdown | recording | saving | done | error
+  // idle | setup (choosing options) | asking | countdown | recording | saving | done | error
+  let status = { phase: 'idle', options: loadOptions() }
   let audioStream = null
   let meter = null
   let job = null
@@ -116,17 +117,34 @@ export function setupRecorder ({ display, onChange }) {
     return window
   }
 
-  // withoutSound: only for testing (hydraHomeRecorder.startForTest()), records the
-  // picture alone without asking to share the computer's sound
-  const start = async ({ withoutSound = false } = {}) => {
+  // the choices panel (recorder-view.js): open it, change options, close it
+  const openSetup = () => {
+    if (job || ['asking', 'countdown', 'recording', 'saving'].includes(status.phase)) return
+    if (status.previewUrl && status.previewUrl.startsWith('blob:')) URL.revokeObjectURL(status.previewUrl)
+    set({ phase: 'setup', result: null, previewUrl: null, error: null, options: loadOptions() })
+  }
+  const setOptions = (changes) => {
+    const options = normalizeOptions({ ...status.options, ...changes })
+    saveOptions(options)
+    set({ options })
+  }
+  const closeSetup = () => { if (status.phase === 'setup') set({ phase: 'idle' }) }
+
+  // options: { seconds, audio, size, customWidth, customHeight } (recording-options.js),
+  // default: the saved choices. withoutSound: only for testing
+  // (hydraHomeRecorder.startForTest()), records the picture alone without asking.
+  const start = async ({ withoutSound = false, options } = {}) => {
     if (job || status.phase === 'asking' || status.phase === 'saving') return
+    const opts = normalizeOptions(options || status.options)
+    const size = resolveSize(opts)
+    const settings = { width: size.width, height: size.height, seconds: opts.seconds, audio: opts.audio && !withoutSound }
     const mimeType = MIME_TYPES.find((t) => MediaRecorder.isTypeSupported(t))
     if (!mimeType) {
       set({ phase: 'error', error: 'this browser cannot record MP4 (use Chrome or Edge)' })
       return
     }
     try {
-      if (!liveAudio() && !withoutSound) {
+      if (settings.audio && !liveAudio()) {
         set({ phase: 'asking', error: null })
         await askForAudio()
       }
@@ -136,14 +154,14 @@ export function setupRecorder ({ display, onChange }) {
       return
     }
 
-    window.hydraHomeSetRenderSize({ width: WIDTH, height: HEIGHT })
+    window.hydraHomeSetRenderSize({ width: settings.width, height: settings.height })
     display.keepRunning(true)
     display.setFrameCap(60) // also caps screens faster than 60 Hz
     display.setLightPreview(true)
     const thisJob = { cancelled: false }
     job = thisJob
     try {
-      record(thisJob, mimeType, withoutSound)
+      record(thisJob, mimeType, settings)
     } catch (e) {
       console.error(e)
       cleanUp(thisJob)
@@ -159,7 +177,7 @@ export function setupRecorder ({ display, onChange }) {
     if (job === thisJob) job = null
   }
 
-  const record = (thisJob, mimeType, withoutSound = false) => {
+  const record = (thisJob, mimeType, { width: WIDTH, height: HEIGHT, seconds: SECONDS, audio: withSound }) => {
     const win = captureWindow()
     const canvas = win.document.createElement('canvas')
     canvas.width = WIDTH
@@ -212,7 +230,7 @@ export function setupRecorder ({ display, onChange }) {
     const unhook = () => { unhookStart(); unhookFrame(); gpuTimer.dispose() }
 
     const tracks = [videoTrack]
-    const audio = withoutSound ? null : liveAudio()
+    const audio = withSound ? liveAudio() : null
     if (audio) tracks.push(audio)
     const chunks = []
     const Recorder = win.MediaRecorder || MediaRecorder
@@ -255,9 +273,9 @@ export function setupRecorder ({ display, onChange }) {
       const lengthSec = Math.min(SECONDS, (performance.now() - goAt) / 1000)
       const last = segments[segments.length - 1]
       if (last) last.to = lengthSec
-      const fpsNote = describeFrameRates(segments.filter((s) => s.from < lengthSec).map((s) => ({ ...s, to: Math.min(s.to, lengthSec) })))
-      set({ phase: 'saving', previewUrl: null })
-      save(blob, startSec, lengthSec, hiddenFor > 0, thisJob.contextLost, fpsNote)
+      const fpsNote = describeFrameRates(segments.filter((s) => s.from < lengthSec).map((s) => ({ ...s, to: Math.min(s.to, lengthSec) })), `${WIDTH}x${HEIGHT}`)
+      set({ phase: 'saving', previewUrl: null, savingSeconds: Math.max(3, Math.round(lengthSec * 0.5)) })
+      save(blob, startSec, lengthSec, hiddenFor > 0, thisJob.contextLost, fpsNote, { width: WIDTH, height: HEIGHT })
     }
 
     thisJob.stop = () => { if (mr.state !== 'inactive') mr.stop() }
@@ -275,7 +293,7 @@ export function setupRecorder ({ display, onChange }) {
 
     // countdown: the recorder is already running, so the encoder is warm at "go"
     let n = COUNTDOWN
-    set({ phase: 'countdown', countdown: n, result: null, error: null, previewUrl: null, fps: fpsCtl.fps })
+    set({ phase: 'countdown', countdown: n, result: null, error: null, previewUrl: null, fps: fpsCtl.fps, size: `${WIDTH}x${HEIGHT}` })
     countdown = setInterval(() => {
       if (thisJob.cancelled) { thisJob.stop(); return }
       n--
@@ -290,22 +308,25 @@ export function setupRecorder ({ display, onChange }) {
         if (hidden) hiddenFor += 0.1
         set({ elapsed: Math.min(SECONDS, (performance.now() - goAt) / 1000), level: meter ? meter.level() : null, hidden })
       }, 100)
-      set({ phase: 'recording', elapsed: 0, total: SECONDS, hasAudio: !!audio, hidden: hiddenNow(), inDisplay: win !== window, fps: fpsCtl.fps })
+      set({ phase: 'recording', elapsed: 0, total: SECONDS, hasAudio: !!audio, wantedAudio: withSound, size: `${WIDTH}x${HEIGHT}`, hidden: hiddenNow(), inDisplay: win !== window, fps: fpsCtl.fps })
     }, 1000)
   }
 
-  // the server cuts the 30 s and re-encodes it into Videos\Ouroboros
-  const save = async (blob, startSec, lengthSec, wasHidden, contextLost, fpsNote) => {
+  // the server cuts the recorded time and re-encodes it into Videos\Ouroboros
+  const save = async (blob, startSec, lengthSec, wasHidden, contextLost, fpsNote, { width, height }) => {
+    const sizeText = `${width}x${height}`
     try {
       // hydra@home: the hosted copy (GitHub Pages) has no recordings server, so go straight to the download
       if (!import.meta.env.DEV) throw new Error('no local server in the hosted version')
-      const q = `start=${startSec.toFixed(3)}&length=${lengthSec.toFixed(3)}`
+      const q = `start=${startSec.toFixed(3)}&length=${lengthSec.toFixed(3)}&width=${width}&height=${height}`
       const res = await fetch(`/__hydra/recordings?${q}`, { method: 'POST', body: blob, headers: { 'Content-Type': 'video/mp4' } })
       const info = await res.json()
       if (!res.ok) throw new Error(info.error || `HTTP ${res.status}`)
       info.fpsNote = fpsNote
-      if (contextLost) info.warning = `the graphics card was overloaded and reset Hydra's drawing, so the recording stopped at ${lengthSec.toFixed(1)} s. Reload Hydra (F5) to draw again. Heavy patches are much slower at 1080x1920; a lighter patch, or fewer layers, avoids this`
-      else if (wasHidden && !info.warning) info.warning = 'the picture stopped updating for part of the time (the recording window was covered, or the patch is too heavy for the GPU at 1080x1920)'
+      info.width = width
+      info.height = height
+      if (contextLost) info.warning = `the graphics card was overloaded and reset Hydra's drawing, so the recording stopped at ${lengthSec.toFixed(1)} s. Reload Hydra (F5) to draw again. Heavy patches are much slower at ${sizeText}; a lighter patch, fewer layers, or a smaller size avoids this`
+      else if (wasHidden && !info.warning) info.warning = `the picture stopped updating for part of the time (the recording window was covered, or the patch is too heavy for the GPU at ${sizeText})`
       set({ phase: 'done', result: info, previewUrl: `/__hydra/recordings/file?name=${encodeURIComponent(info.name)}` })
     } catch (e) {
       // no server endpoint: download Chrome's file instead (not trimmed)
@@ -316,15 +337,17 @@ export function setupRecorder ({ display, onChange }) {
       a.download = `ouroboros-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.mp4`
       a.href = url
       a.click()
-      set({ phase: 'done', previewUrl: url, result: { name: a.download, downloaded: true, fpsNote, warning: `couldn't save through the Ouroboros server (${e.message}), so it was downloaded instead, untrimmed (it includes the countdown)` } })
+      set({ phase: 'done', previewUrl: url, result: { name: a.download, downloaded: true, fpsNote, width, height, warning: `couldn't save through the Ouroboros server (${e.message}), so it was downloaded instead, untrimmed (it includes the countdown)` } })
     }
   }
 
-  // the record button: start, or stop early (keeping what was recorded), or cancel the countdown
+  // the record button: open the choices (or close them), stop early (keeping what
+  // was recorded), or cancel the countdown
   const toggle = () => {
     if (status.phase === 'countdown' && job) { job.cancelled = true; return }
     if (status.phase === 'recording' && job && job.stop) { job.stop(); return }
-    start()
+    if (status.phase === 'setup') { closeSetup(); return }
+    openSetup()
   }
 
   const dismiss = () => {
@@ -335,8 +358,13 @@ export function setupRecorder ({ display, onChange }) {
   const api = {
     toggle,
     dismiss,
+    openSetup,
+    closeSetup,
+    setOptions,
+    // the panel's start button (a click, so Chrome may ask to share the sound)
+    start: () => start(),
     // testing only: record the picture without asking to share the computer's sound
-    startForTest: () => start({ withoutSound: true }),
+    startForTest: (options) => start({ withoutSound: true, options }),
     get status () { return status }
   }
   window.hydraHomeRecorder = api
