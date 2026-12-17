@@ -761,6 +761,13 @@ Update that README too when a change affects how Ouroboros is used.
   `modulate(solid(1,0,0), -.25)`, both pixel-exact; a function and an array as direction render.
 - Online Hydra has no third input: a sketch that uses it runs there with the direction ignored.
 
+### 24b. `kaleid(0)` returns the original picture (`addKaleidZero()` in `src/views/Hydra.js`, 2026-12-16)
+- GitHub issue 14: stock `kaleid` divides by `nSides`, so `kaleid(0)` gave a black feed. Now `nSides == 0` returns `_st`
+  (the picture unchanged); every other value runs the stock GLSL.
+- Installed with `setFunction` right after `addModulateDirection()`, before `hydraStandardFunctions` is recorded, so it
+  still counts as stock in the reference panel. `modulateKaleid` is unchanged.
+- Online Hydra still shows black for `kaleid(0)`.
+
 ### 25. Request button: send Joel a GitHub issue (`src/views/RequestPanel.js`, `src/lib/issue-request.js`, 2026-12-12)
 - Toolbar **ticket** icon (`request`, **hidden by default**; turn it on in settings > toolbar) → `ui: toggle request`
   (`state.showRequest`, `store.js`; opening it closes the settings panel and vice versa). Panel styles:
