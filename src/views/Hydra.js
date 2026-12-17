@@ -119,6 +119,7 @@ export default class HydraCanvas extends Component {
     this.setupGridRender()
     this.matchOnlineShift()
     this.addModulateDirection()
+    this.addKaleidZero()
     this.setupLazyAudio()
     // Record stock Hydra's functions before any extension adds or replaces some.
     // The function reference panel uses this for its "show extras" toggle.
@@ -244,6 +245,25 @@ export default class HydraCanvas extends Component {
    float c = cos(direction);
    float s = sin(direction);
    return _st + vec2(c * d.x - s * d.y, s * d.x + c * d.y);`
+    })
+  }
+
+  // Local change: kaleid(0) returns the picture unchanged (GitHub issue 14). Stock kaleid
+  // divides by nSides, so 0 gave a black feed. Any other value is exactly the stock result.
+  addKaleidZero() {
+    this.hydra.synth.setFunction({
+      name: 'kaleid',
+      type: 'coord',
+      inputs: [{ type: 'float', name: 'nSides', default: 4 }],
+      glsl: `   if (nSides == 0.0) return _st;
+   vec2 st = _st;
+   st -= 0.5;
+   float r = length(st);
+   float a = atan(st.y, st.x);
+   float pi = 2.*3.1416;
+   a = mod(a,pi/nSides);
+   a = abs(a-pi/nSides/2.);
+   return r*vec2(cos(a), sin(a));`
     })
   }
 
